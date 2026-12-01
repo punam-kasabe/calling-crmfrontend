@@ -46,6 +46,10 @@ export default function MyLeads() {
   const [showModal,
     setShowModal] =
     useState(false);
+
+    const [showCustomerDetails, setShowCustomerDetails] = useState(false);
+
+
 const [showBookingModal,
 setShowBookingModal] =
 useState(false);
@@ -1661,9 +1665,16 @@ setSelectedCities([]);
                       </td>
 
                       <td>
-                        {lead.name || "-"}
-                      </td>
-
+  <button
+    className="lead-name-link"
+    onClick={() => {
+      setSelectedLead(lead);
+      setShowCustomerDetails(true);
+    }}
+  >
+    {lead.name || "-"}
+  </button>
+</td>
                       <td>
                         {lead.phone || "-"}
                       </td>
@@ -2653,6 +2664,263 @@ Save Booking
             setCallStartTime(null);
             setActiveCall(null);
 
+          }}
+        >
+          Close
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+)}
+
+
+{/* ================= CUSTOMER DETAILS ================= */}
+
+{showCustomerDetails && selectedLead && (
+
+  <div className="modal-overlay">
+
+    <div className="modal-box customer-details-modal">
+
+      <div className="customer-details-header">
+
+        <div>
+          <h2>
+            {selectedLead.name || "Customer Details"}
+          </h2>
+
+          <p>
+            Customer Lead Details
+          </p>
+        </div>
+
+        <button
+          className="customer-close-btn"
+          onClick={() => {
+            setShowCustomerDetails(false);
+            setSelectedLead(null);
+          }}
+        >
+          ×
+        </button>
+
+      </div>
+
+
+      {/* ================= CUSTOMER BASIC DETAILS ================= */}
+
+      <div className="customer-info-grid">
+
+        <div className="customer-info-item">
+          <label>Name</label>
+          <strong>
+            {selectedLead.name || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Mobile</label>
+          <strong>
+            {selectedLead.phone || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Email</label>
+          <strong>
+            {selectedLead.email || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Project</label>
+          <strong>
+            {selectedLead.project || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Status</label>
+
+          <span
+            className={`status-badge ${
+              selectedLead.status
+                ?.toLowerCase()
+                .replace(/\s+/g, "-")
+            }`}
+          >
+            {selectedLead.status || "-"}
+          </span>
+
+        </div>
+
+        <div className="customer-info-item">
+          <label>Source</label>
+          <strong>
+            {selectedLead.source || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Sub Source</label>
+          <strong>
+            {selectedLead.subSource || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Assigned To</label>
+          <strong>
+            {selectedLead.assignedTo ||
+              selectedLead.assigned_to_email ||
+              "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Closing Executive</label>
+          <strong>
+            {selectedLead.closingExecutive || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Department</label>
+          <strong>
+            {selectedLead.department || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>City</label>
+          <strong>
+            {selectedLead.city || "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Next Call Date</label>
+          <strong>
+            {selectedLead.next_call_date
+              ? new Date(
+                  selectedLead.next_call_date
+                ).toLocaleDateString()
+              : "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Created At</label>
+          <strong>
+            {selectedLead.createdAt
+              ? new Date(
+                  selectedLead.createdAt
+                ).toLocaleString()
+              : "-"}
+          </strong>
+        </div>
+
+        <div className="customer-info-item">
+          <label>Last Updated</label>
+          <strong>
+            {selectedLead.updatedAt
+              ? new Date(
+                  selectedLead.updatedAt
+                ).toLocaleString()
+              : "-"}
+          </strong>
+        </div>
+
+      </div>
+
+
+      {/* ================= DESCRIPTION ================= */}
+
+      <div className="customer-description">
+
+        <label>Description / Comment</label>
+
+        <div>
+          {selectedLead.description || "-"}
+        </div>
+
+      </div>
+
+
+      {/* ================= META DETAILS ================= */}
+
+      <div className="customer-section">
+
+        <h3>Campaign Details</h3>
+
+        <div className="customer-info-grid">
+
+          <div className="customer-info-item">
+            <label>Campaign Name</label>
+            <strong>
+              {selectedLead.meta_campaign_name || "-"}
+            </strong>
+          </div>
+
+          <div className="customer-info-item">
+            <label>Campaign ID</label>
+            <strong>
+              {selectedLead.meta_campaign_id || "-"}
+            </strong>
+          </div>
+
+          <div className="customer-info-item">
+            <label>Ad Name</label>
+            <strong>
+              {selectedLead.ad_name || "-"}
+            </strong>
+          </div>
+
+          <div className="customer-info-item">
+            <label>Ad ID</label>
+            <strong>
+              {selectedLead.ad_id || "-"}
+            </strong>
+          </div>
+
+          <div className="customer-info-item">
+            <label>Facebook Page</label>
+            <strong>
+              {selectedLead.meta_page_name || "-"}
+            </strong>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      {/* ================= UPDATE HISTORY ================= */}
+
+      <div className="customer-section">
+
+        <h3>Update History</h3>
+
+        <div className="history-empty">
+
+          Update history will appear here.
+
+        </div>
+
+      </div>
+
+
+      <div className="modal-actions">
+
+        <button
+          className="cancel-btn"
+          onClick={() => {
+            setShowCustomerDetails(false);
+            setSelectedLead(null);
           }}
         >
           Close
