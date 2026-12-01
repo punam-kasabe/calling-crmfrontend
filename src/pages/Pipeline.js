@@ -389,7 +389,7 @@ const handleMultipleDelete = async () => {
   }
 };
 
-  /* ================= EXPORT EXCEL ================= */
+ /* ================= EXPORT EXCEL ================= */
 
 const handleExport = async () => {
   try {
@@ -405,8 +405,9 @@ const handleExport = async () => {
         filters,
         search,
 
-        // Campaign Name export support
-        includeCampaignName: true
+        // Export support
+        includeCampaignName: true,
+        includeSource: true
       },
       {
         responseType: "blob",
@@ -491,6 +492,8 @@ const handleExport = async () => {
     );
   }
 };
+
+
   /* ================= CARDS ================= */
 
 const stats = {
