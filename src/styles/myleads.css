@@ -1,5 +1,7 @@
 /* =========================================================
+
    MY LEADS PAGE
+
 ========================================================= */
 
 * {
@@ -21,6 +23,9 @@
   min-height: 100vh;
   padding: 80px 25px 30px;
   transition: margin-left 0.3s ease;
+
+  /* IMPORTANT */
+  min-width: 0;
 }
 
 .main-content.shifted {
@@ -152,8 +157,9 @@
   font-size: 14px;
   outline: none;
   background: #ffffff;
-  transition: border-color 0.2s ease,
-              box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .global-search:focus {
@@ -306,13 +312,31 @@
    TABLE WRAPPER
 ========================================================= */
 
+/*
+   IMPORTANT:
+
+   This wrapper is the horizontal scrolling area.
+
+   The page itself will NOT become horizontally oversized.
+   Only the My Leads table will scroll left/right.
+*/
+
 .table-wrapper {
   width: 100%;
+  max-width: 100%;
+
   background: #ffffff;
   border-radius: 12px;
   border: 1px solid #e5e7eb;
-  overflow: hidden;
+
+  /* IMPORTANT */
+  overflow-x: auto;
+  overflow-y: hidden;
+
   box-shadow: 0 3px 15px rgba(15, 23, 42, 0.05);
+
+  /* Smooth horizontal scrolling */
+  -webkit-overflow-scrolling: touch;
 }
 
 
@@ -321,11 +345,22 @@
 ========================================================= */
 
 .leads-table {
-  width: 100%;
-  min-width: 1450px;
+  width: max-content;
+
+  /*
+     Table must be wider than screen.
+     This creates horizontal scrolling.
+  */
+  min-width: 1800px;
+
   border-collapse: collapse;
   table-layout: auto;
 }
+
+
+/* =========================================================
+   TABLE HEADER
+========================================================= */
 
 .leads-table thead {
   background: #540f0e;
@@ -333,21 +368,46 @@
 
 .leads-table th {
   padding: 13px 11px;
+
   color: #ffffff;
+
   font-size: 12px;
   font-weight: 700;
+
   text-align: left;
+
   white-space: nowrap;
+
   border-right: 1px solid rgba(255, 255, 255, 0.12);
+
+  /*
+     Prevent header text from becoming narrow
+  */
+  min-width: 100px;
 }
+
+
+/* =========================================================
+   TABLE BODY
+========================================================= */
 
 .leads-table td {
   padding: 12px 11px;
+
   color: #374151;
+
   font-size: 12px;
+
   border-bottom: 1px solid #edf0f4;
+
   vertical-align: middle;
+
   background: #ffffff;
+
+  /*
+     Important for table columns
+  */
+  white-space: nowrap;
 }
 
 .leads-table tbody tr:hover td {
@@ -356,6 +416,98 @@
 
 .leads-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+
+/* =========================================================
+   COLUMN WIDTH CONTROL
+========================================================= */
+
+/* Sr No */
+.leads-table th:nth-child(1),
+.leads-table td:nth-child(1) {
+  min-width: 65px;
+  width: 65px;
+}
+
+/* Name */
+.leads-table th:nth-child(2),
+.leads-table td:nth-child(2) {
+  min-width: 150px;
+}
+
+/* Call / Mobile */
+.leads-table th:nth-child(3),
+.leads-table td:nth-child(3) {
+  min-width: 125px;
+}
+
+/* Assigned To */
+.leads-table th:nth-child(4),
+.leads-table td:nth-child(4) {
+  min-width: 150px;
+}
+
+/* Status */
+.leads-table th:nth-child(5),
+.leads-table td:nth-child(5) {
+  min-width: 120px;
+}
+
+/* Source */
+.leads-table th:nth-child(6),
+.leads-table td:nth-child(6) {
+  min-width: 100px;
+}
+
+/* Project */
+.leads-table th:nth-child(7),
+.leads-table td:nth-child(7) {
+  min-width: 150px;
+}
+
+/* Campaign Name */
+.leads-table th:nth-child(8),
+.leads-table td:nth-child(8) {
+  min-width: 260px;
+}
+
+/* Description */
+.leads-table th:nth-child(9),
+.leads-table td:nth-child(9) {
+  min-width: 260px;
+  width: 260px;
+  max-width: 260px;
+}
+
+/* Next Call */
+.leads-table th:nth-child(10),
+.leads-table td:nth-child(10) {
+  min-width: 140px;
+}
+
+/* Created At */
+.leads-table th:nth-child(11),
+.leads-table td:nth-child(11) {
+  min-width: 180px;
+}
+
+/* Last Activity */
+.leads-table th:nth-child(12),
+.leads-table td:nth-child(12) {
+  min-width: 180px;
+}
+
+/* Update Status */
+.leads-table th:nth-child(13),
+.leads-table td:nth-child(13) {
+  min-width: 160px;
+}
+
+/* Action */
+.leads-table th:nth-child(14),
+.leads-table td:nth-child(14) {
+  min-width: 150px;
 }
 
 
@@ -369,8 +521,10 @@
   max-width: 260px;
 
   white-space: normal !important;
+
   word-break: break-word;
   overflow-wrap: anywhere;
+
   line-height: 1.45;
 }
 
@@ -383,10 +537,14 @@
   background: transparent;
   border: 0;
   padding: 0;
+
   color: #b10432;
+
   font-size: 12px;
   font-weight: 700;
+
   cursor: pointer;
+
   text-align: left;
 }
 
@@ -420,7 +578,9 @@
 }
 
 
-/* Common statuses */
+/* =========================================================
+   COMMON STATUSES
+========================================================= */
 
 .status-badge.new {
   background: #dbeafe;
@@ -488,12 +648,17 @@
 .status-select {
   min-width: 145px;
   min-height: 36px;
+
   border: 1px solid #d1d5db;
   border-radius: 7px;
+
   padding: 0 8px;
+
   background: #ffffff;
   color: #374151;
+
   font-size: 11px;
+
   outline: none;
   cursor: pointer;
 }
@@ -526,9 +691,12 @@
   border-radius: 7px;
 
   cursor: pointer;
+
   font-size: 13px;
 
   transition: all 0.2s ease;
+
+  flex-shrink: 0;
 }
 
 .call-btn {
@@ -565,13 +733,19 @@
 .booking-btn {
   min-height: 34px;
   padding: 0 10px;
+
   border: 0;
   border-radius: 7px;
+
   background: #b10432;
   color: #ffffff;
+
   font-size: 11px;
   font-weight: 700;
+
   cursor: pointer;
+
+  white-space: nowrap;
 }
 
 .booking-btn:hover {
@@ -588,9 +762,17 @@
   align-items: center;
   justify-content: center;
   gap: 15px;
+
   padding: 16px;
+
   border-top: 1px solid #edf0f4;
+
   background: #ffffff;
+
+  /*
+     Pagination remains fixed inside table wrapper.
+  */
+  min-width: 100%;
 }
 
 .page-btn {
@@ -635,11 +817,17 @@
 .empty-state {
   width: 100%;
   padding: 60px 20px;
+
   text-align: center;
+
   color: #6b7280;
+
   font-size: 14px;
+
   background: #ffffff;
+
   border-radius: 12px;
+
   border: 1px solid #e5e7eb;
 }
 
@@ -678,6 +866,7 @@
   max-width: 560px;
 
   max-height: 90vh;
+
   overflow-y: auto;
 
   background: #ffffff;
@@ -734,7 +923,6 @@
   padding: 10px 12px;
 
   background: #ffffff;
-
   color: #374151;
 
   font-size: 13px;
@@ -757,8 +945,11 @@
 
 .lead-form-grid label {
   display: block;
+
   margin-bottom: 6px;
+
   color: #374151;
+
   font-size: 12px;
   font-weight: 600;
 }
@@ -852,6 +1043,7 @@
   gap: 14px;
 
   padding-bottom: 18px;
+
   border-bottom: 1px solid #edf0f4;
 }
 
@@ -873,13 +1065,17 @@
 
 .call-popup-header h3 {
   margin: 0 0 4px;
+
   color: #1f2937;
+
   font-size: 18px;
 }
 
 .call-popup-header p {
   margin: 0;
+
   color: #6b7280;
+
   font-size: 12px;
 }
 
@@ -970,7 +1166,6 @@
   border-radius: 50%;
 
   background: #f3f4f6;
-
   color: #374151;
 
   font-size: 25px;
@@ -1026,7 +1221,6 @@
   color: #6b7280;
 
   font-size: 11px;
-
   font-weight: 700;
 
   text-transform: uppercase;
@@ -1071,7 +1265,6 @@
   color: #6b7280;
 
   font-size: 11px;
-
   font-weight: 700;
 
   text-transform: uppercase;
@@ -1169,25 +1362,49 @@
    SCROLLBAR
 ========================================================= */
 
-.modal-box::-webkit-scrollbar,
+/*
+   TABLE HORIZONTAL SCROLLBAR
+*/
+
 .table-wrapper::-webkit-scrollbar {
   width: 7px;
-  height: 7px;
+  height: 10px;
 }
 
-.modal-box::-webkit-scrollbar-track,
 .table-wrapper::-webkit-scrollbar-track {
   background: #f1f3f5;
+  border-radius: 10px;
 }
 
-.modal-box::-webkit-scrollbar-thumb,
 .table-wrapper::-webkit-scrollbar-thumb {
   background: #c4c9d1;
   border-radius: 10px;
 }
 
-.modal-box::-webkit-scrollbar-thumb:hover,
 .table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+
+/*
+   MODAL SCROLLBAR
+*/
+
+.modal-box::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.modal-box::-webkit-scrollbar-track {
+  background: #f1f3f5;
+}
+
+.modal-box::-webkit-scrollbar-thumb {
+  background: #c4c9d1;
+  border-radius: 10px;
+}
+
+.modal-box::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
 
@@ -1253,7 +1470,15 @@
   .main-content.shifted,
   .main-content.full {
     margin-left: 0;
+
     padding: 70px 10px 20px;
+
+    /*
+       Prevent browser/page-level horizontal overflow.
+       Table itself will scroll.
+    */
+    min-width: 0;
+    width: 100%;
   }
 
   .page-header {
@@ -1300,6 +1525,29 @@
 
   .lead-form-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* =====================================================
+     MOBILE TABLE
+  ===================================================== */
+
+  .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    /*
+       Keep table wide.
+       User can swipe left/right.
+    */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .leads-table {
+    min-width: 1800px;
+    width: max-content;
   }
 
   .modal-overlay {
