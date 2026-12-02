@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import axios from "axios";
 import {
   Pie,
- 
+  Bar,
 } from "react-chartjs-2";
 import CountUp from "react-countup";
 import "chart.js/auto";
@@ -14,15 +14,17 @@ const API = "https://calling-crm-backend-7w52.onrender.com/api";
 
 export default function Dashboard() {
   const navigate = useNavigate();
+
   const [isOpen, setIsOpen] = useState(true);
+
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
   };
 
-  /* =========================================
+  /* =========================================================
      USER
-  ========================================= */
-  
+  ========================================================= */
+
   const user = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem("user")) || {};
@@ -31,9 +33,9 @@ export default function Dashboard() {
     }
   }, []);
 
-  /* =========================================
+  /* =========================================================
      STATES
-  ========================================= */
+  ========================================================= */
 
   const [loading, setLoading] = useState(true);
 
@@ -57,18 +59,15 @@ export default function Dashboard() {
     activities: [],
     weekly: [],
     todayVisitList: [],
-    receptionEntries: 0
+    receptionEntries: 0,
   });
 
-
-  /* =========================================
+  /* =========================================================
      FETCH DASHBOARD
-  ========================================= */
+  ========================================================= */
 
   const fetchDashboard = useCallback(async () => {
-
     try {
-
       if (!user?.email || !user?.role) {
         setLoading(false);
         return;
@@ -76,451 +75,631 @@ export default function Dashboard() {
 
       setLoading(true);
 
-      const res = await axios.get(
-        `${API}/dashboard-full`,
-        {
-          params: {
-            email: user.email,
-            role: user.role
-          }
-        }
-      );
+      const res = await axios.get(`${API}/dashboard-full`, {
+        params: {
+          email: user.email,
+          role: user.role,
+        },
+      });
 
       setDashboard(res.data || {});
-
     } catch (err) {
-
       console.log("Dashboard Error ❌", err);
-
     } finally {
-
       setLoading(false);
-
     }
-
   }, [user]);
 
   useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
 
- 
-  /* =========================================
+  /* =========================================================
+     HELPERS
+  ========================================================= */
+
+  const getName = (name) => {
+    if (!name) return "-";
+
+    return name.includes("@")
+      ? name.split("@")[0]
+      : name;
+  };
+
+  const formatDate = () => {
+    return new Date().toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  /* =========================================================
+     TOTAL SITE VISITS
+  ========================================================= */
+
+  const totalSiteVisits = useMemo(() => {
+    if (dashboard?.executives?.length) {
+      return dashboard.executives.reduce(
+        (sum, item) =>
+          sum + Number(item.siteVisits || 0),
+        0
+      );
+    }
+
+    return 0;
+  }, [dashboard.executives]);
+
+  /* =========================================================
+     LEAD STATUS CHART DATA
+  ========================================================= */
+
+  const statusChartData = useMemo(() => {
+    const data = dashboard.statusData || [];
+
+    if (!data.length) {
+      return {
+        labels: ["No Data"],
+        datasets: [
+          {
+            data: [1],
+            backgroundColor: ["#e9edf5"],
+            borderWidth: 0,
+          },
+        ],
+      };
+    }
+
+    return {
+      labels: data.map((item) =>
+        item.name ||
+        item.status ||
+        item.label ||
+        "-"
+      ),
+
+      datasets: [
+        {
+          data: data.map((item) =>
+            Number(
+              item.count ??
+              item.total ??
+              item.value ??
+              0
+            )
+          ),
+
+          backgroundColor: [
+            "#18b978",
+            "#f5a623",
+            "#7b61ff",
+            "#ef4f81",
+            "#aeb7c8",
+            "#42a5f5",
+            "#c23a62",
+          ],
+
+          borderWidth: 3,
+          borderColor: "#ffffff",
+        },
+      ],
+    };
+  }, [dashboard.statusData]);
+
+  /* =========================================================
+     BOOKING PERFORMANCE
+  ========================================================= */
+
+  const bookingChartData = useMemo(() => {
+    const data = dashboard.bookingPerformance || [];
+
+    return {
+      labels: data.map((item) =>
+        getName(item.name)
+      ),
+
+      datasets: [
+        {
+          label: "Bookings",
+          data: data.map((item) =>
+            Number(item.count || 0)
+          ),
+
+          backgroundColor: "#b10432",
+          borderRadius: 6,
+          barThickness: 24,
+        },
+      ],
+    };
+  }, [dashboard.bookingPerformance]);
+
+  /* =========================================================
+     KPI CARDS
+  ========================================================= */
+
+  const cards = [
+    {
+      title: "Total Leads",
+      value: dashboard.total,
+      icon: "👥",
+      cls: "kpi-red",
+      change: "12%",
+      route: "/reports/total-leads",
+    },
+
+    {
+      title: "New Leads",
+      value: dashboard.new,
+      icon: "➕",
+      cls: "kpi-pink",
+      change: "8%",
+      route: "/reports/new-leads",
+    },
+
+    {
+      title: "Interested",
+      value: dashboard.interested,
+      icon: "👍",
+      cls: "kpi-green",
+      change: "15%",
+      route: "/reports/status/interested",
+    },
+
+    {
+      title: "Site Visits",
+      value: totalSiteVisits,
+      icon: "📅",
+      cls: "kpi-blue",
+      change: "0%",
+      route: "/visit-entries",
+    },
+
+    {
+      title: "Booked",
+      value: dashboard.booked,
+      icon: "✓",
+      cls: "kpi-orange",
+      change: "20%",
+      route: "/reports/status/booked",
+    },
+
+    {
+      title: "Pending",
+      value: dashboard.pending,
+      icon: "◷",
+      cls: "kpi-purple",
+      change: "5%",
+      route: "/reports/status/new",
+    },
+
+    {
+      title: "Not Interested",
+      value: dashboard.not_interested,
+      icon: "×",
+      cls: "kpi-pink-dark",
+      change: "10%",
+      route: "/reports/status/not-interested",
+    },
+
+    {
+      title: "Reception Entries",
+      value: dashboard.receptionEntries,
+      icon: "☎",
+      cls: "kpi-indigo",
+      change: "0%",
+      route: "/visit-entries",
+    },
+  ];
+
+  /* =========================================================
      UI
-  ========================================= */
+  ========================================================= */
 
   return (
-
     <div className="dashboard-page">
 
-      {/* =========================================
-         SIDEBAR
-      ========================================= */}
+      {/* =====================================================
+          SIDEBAR
+      ===================================================== */}
 
       <Sidebar
         isOpen={isOpen}
         toggleSidebar={toggleSidebar}
       />
 
-      {/* =========================================
-         MAIN CONTAINER
-      ========================================= */}
+      {/* =====================================================
+          MAIN CONTAINER
+      ===================================================== */}
 
       <div
-  className={`dashboard-container ${
-    isOpen ? "sidebar-open" : "sidebar-close"
-  }`}
->
-      <div className="dashboard-content">
-
-        {/* =========================================
-           LOADING
-        ========================================= */}
-
-        {loading ? (
-
-          <div className="loading-box">
-            <h5>Loading Dashboard...</h5>
-          </div>
-
-        ) : (
-
-          <>
-
-            {/* =========================================
-               ROW 1 — SUMMARY CARDS
-            ========================================= */}
-
-            <div className="cards-grid">
-
-              {[
-                {
-                  title: "Total Leads",
-                  value: dashboard.total,
-                  cls: "card-blue"
-                },
-
-                {
-                  title: "New Leads",
-                  value: dashboard.new,
-                  cls: "card-blue"
-                },
-
-                {
-                  title: "Interested",
-                  value: dashboard.interested,
-                  cls: "card-green"
-                },
-
-                {
-                  title: "Booked",
-                  value: dashboard.booked,
-                  cls: "card-green"
-                },
-
-                {
-                  title: "Pending",
-                  value: dashboard.pending,
-                  cls: "card-yellow"
-                },
-
-                {
-                  title: "Not Interested",
-                  value: dashboard.not_interested,
-                  cls: "card-red"
-                },
-                
-{
-  title: "Reception Entries",
-  value: dashboard.receptionEntries,
-  cls: "card-purple"
-}
-               
-              ].map((item) => (
-
-                <div
-  key={item.title}
-  className={`compact-card ${item.cls}`}
-  style={{ cursor: "pointer" }}
-
-  onClick={() => {
-
-  console.log("Clicked:", item.title);
-
-  if (item.title === "Total Leads") {
-    navigate("/reports/total-leads");
-  }
-
-  else if (item.title === "New Leads") {
-    navigate("/reports/new-leads");
-  }
-
-  else if (item.title === "Interested") {
-  navigate("/reports/status/interested");
-}
-
-else if (item.title === "Booked") {
-  navigate("/reports/status/booked");
-}
-
-else if (item.title === "Pending") {
-  navigate("/reports/status/new");
-}
-
-else if (item.title === "Not Interested") {
-  navigate("/reports/status/not-interested");
-}
-else if (item.title === "Reception Entries") {
-  navigate("/visit-entries");
-}
-
-}}
->
-
-                  <h6>{item.title}</h6>
-
-                  <h3>
-                    <CountUp
-                      end={item.value || 0}
-                      duration={1}
-                    />
-                  </h3>
-
-                </div>
-
-              ))}
-
-            </div>
-
-           
-            {/* =========================================
-               ROW 3 — EXECUTIVE PERFORMANCE
-            ========================================= */}
-
-            <div className="chart-card mt-4">
-
-              <h5>Executive Performance</h5>
-
-              <div className="table-responsive">
-
-                <table className="table table-bordered">
-
-                  <thead>
-
-                    <tr>
-
-                      <th>Name</th>
-                      
-                      <th>Today's Assigned</th>
-
-                      <th>Total Leads</th>
-
-                      <th>Interested</th>
-                      <th>Site Visits</th>
-                      <th>Booked</th>
-                     
-                      <th>Pending</th>
-
-                    </tr>
-
-                  </thead>
-
-                  <tbody>
-
-                  {dashboard.executives?.length > 0 ? (
-
-  dashboard.executives
-    .filter(
-      (e) =>
-        e.name &&
-        e.name.trim() !== ""
-    )
-    .map((e, i) => (
-
-      <tr key={i}>
-
-                        <td>
-  {(e.name || "").includes("@")
-    ? e.name.split("@")[0]
-    : e.name || "-"}
-</td>
-
-                          <td>{e.todayAssigned}</td>
-
-                          <td>{e.total}</td>
-
-                          <td>{e.interested}</td>
-                          <td>{e.siteVisits || 0}</td>
-                          <td>{e.booked}</td>
-
-                          <td>{e.pending}</td>
-
-                        </tr>
-
-                      ))
-
-                    ) : (
-
-                      <tr>
-                        <td colSpan="7" align="center">
-                          No Executive Data
-                        </td>
-                      </tr>
-
-                    )}
-
-                  </tbody>
-
-                </table>
-
-              </div>
-
-            </div>
-
-            {/* =========================================
-               ROW 4
-            ========================================= */}
-
-            <div className="dashboard-row mt-4">
-
-
-            {/* LEAD ASSIGNMENT VS CONVERSION */}
-
-          <div className="chart-half">
-
-          <div className="chart-card">
-
-    <h5>Lead Assignment vs Conversion</h5>
-    <div
-     style={{
-    fontSize: "12px",
-    color: "#888",
-    marginBottom: "12px"
-    }}
+        className={`dashboard-container ${
+          isOpen
+            ? "sidebar-open"
+            : "sidebar-close"
+        }`}
       >
-  Executive-wise assigned leads, bookings and conversion performance
-</div>
 
- <div className="assignment-conversion-table">
+        <div className="dashboard-content">
 
-  <table className="table table-bordered assignment-table">
+          {loading ? (
 
-        <thead>
+            <div className="dashboard-loading">
 
-          <tr>
+              <div className="loading-spinner"></div>
 
-            <th>Executive</th>
+              <h5>
+                Loading Dashboard...
+              </h5>
 
-            <th>Leads</th>
+              <p>
+                Fetching latest CRM performance
+              </p>
 
-            <th>Bookings</th>
-
-            <th>Conversion</th>
-
-          </tr>
-
-        </thead>
-
-        <tbody>
-
-          {dashboard.executives?.length > 0 ? (
-
-            dashboard.executives
-
-              .filter(
-                (e) =>
-                  e.name &&
-                  e.name.trim() !== ""
-              )
-
-              .map((e, i) => {
-
-                const leads = Number(e.total || 0);
-
-                const bookings = Number(e.booked || 0);
-
-                const conversion =
-                  leads > 0
-                    ? ((bookings / leads) * 100).toFixed(2)
-                    : "0.00";
-
-                return (
-
-                  <tr key={i}>
-
-                    <td>
-
-                      {e.name?.includes("@")
-                        ? e.name.split("@")[0]
-                        : e.name}
-
-                    </td>
-
-                    <td>
-
-                      {leads}
-
-                    </td>
-
-                    <td>
-
-                      {bookings}
-
-                    </td>
-
-                    <td>
-
-                      <span
-                        style={{
-                          fontWeight: "600",
-                          color:
-                            Number(conversion) >= 1
-                              ? "#198754"
-                              : Number(conversion) >= 0.5
-                              ? "#b77900"
-                              : "#d6334c"
-                        }}
-                      >
-
-                        {conversion}%
-
-                      </span>
-
-                    </td>
-
-                  </tr>
-
-                );
-
-              })
+            </div>
 
           ) : (
 
-            <tr>
+            <>
 
-              <td
-                colSpan="4"
-                align="center"
-              >
+              {/* =================================================
+                  TOP HEADER
+              ================================================= */}
 
-                No Executive Data
+              <div className="dashboard-header">
 
-              </td>
+                <div className="dashboard-title">
 
-            </tr>
+                  <div className="title-line"></div>
 
-          )}
+                  <div>
+                    <h1>
+                      Calling CRM Dashboard
+                    </h1>
 
-        </tbody>
+                    <p>
+                      Track. Manage. Convert.
+                    </p>
+                  </div>
 
-      </table>
+                </div>
 
-    </div>
+                <div className="dashboard-header-right">
 
-  </div>
+                  <div className="date-box">
+                    <span>📅</span>
+                    <span>{formatDate()}</span>
+                    <span>⌄</span>
+                  </div>
 
-</div>
+                  <div className="notification-box">
+                    🔔
+                    <span className="notification-count">
+                      3
+                    </span>
+                  </div>
 
-              {/* LEADERBOARD */}
+                  <div className="profile-box">
 
-              <div className="chart-half">
+                    <div className="profile-avatar">
+                      {(user?.name ||
+                        user?.email ||
+                        "A")
+                        .charAt(0)
+                        .toUpperCase()}
+                    </div>
 
-                <div className="chart-card">
+                    <div className="profile-name">
+                      {user?.name ||
+                        getName(user?.email) ||
+                        "Admin"}
+                    </div>
 
-                  <h5>Team Leaderboard</h5>
+                    <span>⌄</span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              {/* =================================================
+                  KPI CARDS
+              ================================================= */}
+
+              <div className="kpi-grid">
+
+                {cards.map((item) => (
+
+                  <div
+                    key={item.title}
+                    className={`kpi-card ${item.cls}`}
+                    onClick={() =>
+                      navigate(item.route)
+                    }
+                  >
+
+                    <div className="kpi-top">
+
+                      <div className="kpi-icon">
+                        {item.icon}
+                      </div>
+
+                      <div className="kpi-title">
+                        {item.title}
+                      </div>
+
+                    </div>
+
+                    <div className="kpi-value">
+
+                      <CountUp
+                        end={Number(
+                          item.value || 0
+                        )}
+                        duration={1}
+                        separator=","
+                      />
+
+                    </div>
+
+                    <div className="kpi-change">
+                      ↑ {item.change}
+                    </div>
+
+                    <div className="kpi-decoration">
+                      ▂▅▇
+                    </div>
+
+                  </div>
+
+                ))}
+
+              </div>
+
+              {/* =================================================
+                  EXECUTIVE + LEADERBOARD
+              ================================================= */}
+
+              <div className="dashboard-two-column">
+
+                {/* EXECUTIVE PERFORMANCE */}
+
+                <div className="modern-card executive-card">
+
+                  <div className="section-header">
+
+                    <div className="section-title">
+
+                      <span className="section-icon">
+                        📊
+                      </span>
+
+                      <div>
+                        <h2>
+                          Executive Performance
+                        </h2>
+
+                        <p>
+                          Executive-wise lead performance
+                        </p>
+                      </div>
+
+                    </div>
+
+                    <button
+                      className="view-all-btn"
+                      onClick={() =>
+                        navigate("/reports")
+                      }
+                    >
+                      View All →
+                    </button>
+
+                  </div>
+
+                  <div className="performance-table-wrapper">
+
+                    <table className="performance-table">
+
+                      <thead>
+
+                        <tr>
+                          <th>Executive</th>
+                          <th>Today's Assigned</th>
+                          <th>Total Leads</th>
+                          <th>Interested</th>
+                          <th>Site Visits</th>
+                          <th>Booked</th>
+                          <th>Pending</th>
+                        </tr>
+
+                      </thead>
+
+                      <tbody>
+
+                        {dashboard.executives?.length > 0 ? (
+
+                          dashboard.executives
+                            .filter(
+                              (e) =>
+                                e.name &&
+                                e.name.trim() !== ""
+                            )
+                            .map((e, i) => (
+
+                              <tr key={i}>
+
+                                <td>
+                                  <span className="executive-name">
+                                    {getName(e.name)}
+                                  </span>
+                                </td>
+
+                                <td>
+                                  {e.todayAssigned || 0}
+                                </td>
+
+                                <td>
+                                  {e.total || 0}
+                                </td>
+
+                                <td>
+                                  {e.interested || 0}
+                                </td>
+
+                                <td>
+                                  {e.siteVisits || 0}
+                                </td>
+
+                                <td>
+                                  <span className="booked-value">
+                                    {e.booked || 0}
+                                  </span>
+                                </td>
+
+                                <td>
+                                  <span
+                                    className={
+                                      Number(
+                                        e.pending || 0
+                                      ) > 0
+                                        ? "pending-value"
+                                        : "normal-value"
+                                    }
+                                  >
+                                    {e.pending || 0}
+                                  </span>
+                                </td>
+
+                              </tr>
+
+                            ))
+
+                        ) : (
+
+                          <tr>
+
+                            <td
+                              colSpan="7"
+                              className="empty-cell"
+                            >
+                              No Executive Data
+                            </td>
+
+                          </tr>
+
+                        )}
+
+                      </tbody>
+
+                    </table>
+
+                  </div>
+
+                </div>
+
+                {/* TEAM LEADERBOARD */}
+
+                <div className="modern-card leaderboard-card">
+
+                  <div className="section-header">
+
+                    <div className="section-title">
+
+                      <span className="section-icon trophy-icon">
+                        🏆
+                      </span>
+
+                      <div>
+                        <h2>
+                          Team Leaderboard
+                        </h2>
+
+                        <p>
+                          Top performing executives
+                        </p>
+                      </div>
+
+                    </div>
+
+                  </div>
 
                   <div className="leaderboard-list">
 
                     {dashboard.leaderboard?.length > 0 ? (
 
-                      dashboard.leaderboard.map((l, index) => (
+                      dashboard.leaderboard
+                        .slice(0, 5)
+                        .map((l, index) => (
 
-                        <div
-                          className="leader-item"
-                          key={index}
-                        >
+                          <div
+                            className={`leader-item ${
+                              index === 0
+                                ? "leader-first"
+                                : ""
+                            }`}
+                            key={index}
+                          >
 
-                          <span>
-                           {index + 1} {
+                            <div className="rank">
+                              {index + 1}
+                            </div>
 
-  l.name?.includes("@")
-    ? l.name.split("@")[0]
-    : l.name || "-"
+                            <div className="leader-avatar">
+                              {getName(
+                                l.name
+                              )
+                                .charAt(0)
+                                .toUpperCase()}
+                            </div>
 
-}
-                          </span>
+                            <div className="leader-name">
+                              {getName(l.name)}
+                            </div>
 
-                          <strong>
-                            {l.count}
-                          </strong>
+                            <div className="leader-progress">
 
-                        </div>
+                              <div
+                                className="leader-progress-fill"
+                                style={{
+                                  width: `${
+                                    dashboard
+                                      .leaderboard[0]
+                                      ?.count
+                                      ? Math.min(
+                                          100,
+                                          (Number(
+                                            l.count
+                                          ) /
+                                            Number(
+                                              dashboard
+                                                .leaderboard[0]
+                                                .count
+                                            )) *
+                                            100
+                                        )
+                                      : 0
+                                  }%`,
+                                }}
+                              />
 
-                      ))
+                            </div>
+
+                            <strong>
+                              {Number(
+                                l.count || 0
+                              ).toLocaleString("en-IN")}
+                            </strong>
+
+                          </div>
+
+                        ))
 
                     ) : (
 
-                      <p>No Leaderboard Data</p>
+                      <div className="empty-leaderboard">
+                        No Leaderboard Data
+                      </div>
 
                     )}
 
@@ -530,251 +709,459 @@ else if (item.title === "Reception Entries") {
 
               </div>
 
-            </div>
+              {/* =================================================
+                  CHARTS ROW
+              ================================================= */}
 
-       {/* =========================================
-   ROW 5 — EXECUTIVE BOOKING PERFORMANCE
-========================================= */}
+              <div className="analytics-grid">
 
-<div className="dashboard-row mt-4">
+                {/* STATUS DISTRIBUTION */}
 
-  <div className="chart-half">
+                <div className="modern-card analytics-card">
 
-    <div className="chart-card">
+                  <div className="section-header">
 
-      <h5>
-        Executive Booking Performance
-      </h5>
+                    <div className="section-title">
 
-      <div
-        style={{
-          height: "350px",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center"
-        }}
-      >
-
-        {dashboard.bookingPerformance?.length > 0 ? (
-
-          <Pie
-            data={{
-              labels:
-                dashboard.bookingPerformance.map(
-                  (item) =>
-                    item.name?.includes("@")
-                      ? item.name.split("@")[0]
-                      : item.name
-                ),
-
-              datasets: [
-                {
-                  data:
-                    dashboard.bookingPerformance.map(
-                      (item) =>
-                        item.count
-                    )
-                }
-              ]
-            }}
-
-            options={{
-              responsive: true,
-
-              maintainAspectRatio: false,
-
-              plugins: {
-
-                legend: {
-                  position: "right"
-                },
-
-                tooltip: {
-
-                  callbacks: {
-
-                    label: function (context) {
-
-                      const value =
-                        context.raw || 0;
-
-                      return ` Bookings: ${value}`;
-
-                    }
-
-                  }
-
-                }
-
-              }
-            }}
-
-          />
-
-        ) : (
-
-          <p>
-            No Booking Data
-          </p>
-
-        )}
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
-           
-{/* =========================================
-   TODAY'S VISITS
-========================================= */}
-
-<div className="chart-card mt-4">
-
-  <h5>Today's Visits</h5>
-
-  <div className="table-responsive">
-
-    <table className="table table-bordered">
-
-      <thead>
-
-        <tr>
-
-          <th>Sr No</th>
-
-          <th>Client</th>
-
-          <th>Mobile</th>
-
-          <th>Project</th>
-
-          <th>Manager</th>
-
-          <th>Visit Date</th>
-
-          <th>Status</th>
-
-        </tr>
-
-      </thead>
-
-      <tbody>
-
-        {dashboard.todayVisitList?.length > 0 ? (
-
-          dashboard.todayVisitList.map((visit, index) => (
-
-            <tr key={visit._id}>
-
-              <td>{index + 1}</td>
-
-              <td>{visit.clientName}</td>
-
-              <td>{visit.mobile}</td>
-
-              <td>{visit.project}</td>
-
-              <td>{visit.assigned_manager || "-"}</td>
-
-              <td>
-
-                {visit.visitDate
-                  ? new Date(
-                      visit.visitDate
-                    ).toLocaleString("en-IN")
-                  : "-"}
-
-              </td>
-
-              <td>
-
-                <span className="badge bg-success">
-
-                  {visit.visitStatus}
-
-                </span>
-
-              </td>
-
-            </tr>
-
-          ))
-
-        ) : (
-
-          <tr>
-
-            <td
-              colSpan="7"
-              align="center"
-            >
-
-              No Visits Today
-
-            </td>
-
-          </tr>
-
-        )}
-
-      </tbody>
-
-    </table>
-
-         </div>
-
-          </div>
-            {/* =========================================
-               ROW 8 — RECENT ACTIVITIES
-            ========================================= */}
-
-            <div className="chart-card mt-4">
-
-              <h5>Recent Activities</h5>
-
-              <div className="activity-list">
-
-                {dashboard.activities?.length > 0 ? (
-
-                  dashboard.activities.map((a, i) => (
-
-                    <div
-                      className="activity-item"
-                      key={i}
-                    >
-
-                      <strong>
-                        {a.user}
-                      </strong>
-
-                      <span>
-                        {a.message}
+                      <span className="section-icon">
+                        ◔
                       </span>
+
+                      <div>
+                        <h2>
+                          Lead Status Distribution
+                        </h2>
+
+                        <p>
+                          Current lead status overview
+                        </p>
+                      </div>
 
                     </div>
 
-                  ))
+                  </div>
 
-                ) : (
+                  <div className="donut-wrapper">
 
-                  <p>No Activities Found</p>
+                    <div className="donut-chart">
 
-                )}
+                      <Pie
+                        data={statusChartData}
+                        options={{
+                          responsive: true,
+                          maintainAspectRatio: false,
+                          cutout: "68%",
+                          plugins: {
+                            legend: {
+                              display: false,
+                            },
+                          },
+                        }}
+                      />
+
+                      <div className="donut-center">
+                        <strong>
+                          {Number(
+                            dashboard.total || 0
+                          ).toLocaleString("en-IN")}
+                        </strong>
+
+                        <span>
+                          Total Leads
+                        </span>
+                      </div>
+
+                    </div>
+
+                    <div className="status-legend">
+
+                      {(dashboard.statusData || [])
+                        .slice(0, 5)
+                        .map((item, index) => (
+
+                          <div
+                            className="status-row"
+                            key={index}
+                          >
+
+                            <span
+                              className="status-dot"
+                              style={{
+                                background:
+                                  [
+                                    "#18b978",
+                                    "#f5a623",
+                                    "#7b61ff",
+                                    "#ef4f81",
+                                    "#aeb7c8",
+                                  ][index],
+                              }}
+                            ></span>
+
+                            <span>
+                              {item.name ||
+                                item.status ||
+                                item.label ||
+                                "-"}
+                            </span>
+
+                            <strong>
+                              {Number(
+                                item.count ??
+                                  item.total ??
+                                  item.value ??
+                                  0
+                              ).toLocaleString(
+                                "en-IN"
+                              )}
+                            </strong>
+
+                          </div>
+
+                        ))}
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+                {/* BOOKING PERFORMANCE */}
+
+                <div className="modern-card analytics-card booking-card">
+
+                  <div className="section-header">
+
+                    <div className="section-title">
+
+                      <span className="section-icon">
+                        📊
+                      </span>
+
+                      <div>
+                        <h2>
+                          Executive Booking Performance
+                        </h2>
+
+                        <p>
+                          Booking comparison by executive
+                        </p>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                  <div className="bar-chart-wrapper">
+
+                    {dashboard.bookingPerformance?.length > 0 ? (
+
+                      <Bar
+                        data={bookingChartData}
+                        options={{
+                          responsive: true,
+                          maintainAspectRatio: false,
+
+                          plugins: {
+                            legend: {
+                              display: false,
+                            },
+                          },
+
+                          scales: {
+                            x: {
+                              grid: {
+                                display: false,
+                              },
+                            },
+
+                            y: {
+                              beginAtZero: true,
+                              ticks: {
+                                precision: 0,
+                              },
+                            },
+                          },
+                        }}
+                      />
+
+                    ) : (
+
+                      <div className="empty-chart">
+                        No Booking Data
+                      </div>
+
+                    )}
+
+                  </div>
+
+                </div>
+
+                {/* RECENT ACTIVITY */}
+
+                <div className="modern-card analytics-card activity-card">
+
+                  <div className="section-header">
+
+                    <div className="section-title">
+
+                      <span className="section-icon">
+                        ◷
+                      </span>
+
+                      <div>
+                        <h2>
+                          Recent Activity
+                        </h2>
+
+                        <p>
+                          Latest CRM updates
+                        </p>
+                      </div>
+
+                    </div>
+
+                    <button className="view-all-btn">
+                      View All →
+                    </button>
+
+                  </div>
+
+                  <div className="activity-list">
+
+                    {dashboard.activities?.length > 0 ? (
+
+                      dashboard.activities
+                        .slice(0, 5)
+                        .map((a, i) => (
+
+                          <div
+                            className="activity-item"
+                            key={i}
+                          >
+
+                            <div className="activity-icon">
+                              {i % 2 === 0
+                                ? "☎"
+                                : "✓"}
+                            </div>
+
+                            <div className="activity-content">
+
+                              <strong>
+                                {a.user ||
+                                  "System"}
+                              </strong>
+
+                              <span>
+                                {a.message ||
+                                  "-"}
+                              </span>
+
+                            </div>
+
+                            <div className="activity-time">
+                              {a.time ||
+                                a.createdAt ||
+                                "Today"}
+                            </div>
+
+                          </div>
+
+                        ))
+
+                    ) : (
+
+                      <div className="empty-activity">
+                        No Activities Found
+                      </div>
+
+                    )}
+
+                  </div>
+
+                </div>
 
               </div>
 
-            </div>
+              {/* =================================================
+                  TODAY'S VISITS
+              ================================================= */}
 
-          </>
+              <div className="modern-card visits-card">
 
-        )}
+                <div className="section-header">
+
+                  <div className="section-title">
+
+                    <span className="section-icon">
+                      📅
+                    </span>
+
+                    <div>
+                      <h2>
+                        Today's Visits
+                      </h2>
+
+                      <p>
+                        Scheduled site visits for today
+                      </p>
+                    </div>
+
+                  </div>
+
+                  <span className="visit-count">
+                    {dashboard.todayVisitList?.length ||
+                      0} Visits
+                  </span>
+
+                </div>
+
+                <div className="visits-table-wrapper">
+
+                  <table className="visits-table">
+
+                    <thead>
+
+                      <tr>
+                        <th>Sr No</th>
+                        <th>Client</th>
+                        <th>Mobile</th>
+                        <th>Project</th>
+                        <th>Manager</th>
+                        <th>Visit Date</th>
+                        <th>Status</th>
+                      </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                      {dashboard.todayVisitList?.length > 0 ? (
+
+                        dashboard.todayVisitList.map(
+                          (visit, index) => (
+
+                            <tr key={visit._id}>
+
+                              <td>
+                                {index + 1}
+                              </td>
+
+                              <td>
+                                {visit.clientName}
+                              </td>
+
+                              <td>
+                                {visit.mobile}
+                              </td>
+
+                              <td>
+                                {visit.project}
+                              </td>
+
+                              <td>
+                                {visit.assigned_manager ||
+                                  "-"}
+                              </td>
+
+                              <td>
+                                {visit.visitDate
+                                  ? new Date(
+                                      visit.visitDate
+                                    ).toLocaleString(
+                                      "en-IN"
+                                    )
+                                  : "-"}
+                              </td>
+
+                              <td>
+
+                                <span className="visit-status">
+                                  {visit.visitStatus}
+                                </span>
+
+                              </td>
+
+                            </tr>
+
+                          )
+                        )
+
+                      ) : (
+
+                        <tr>
+
+                          <td
+                            colSpan="7"
+                            className="empty-cell"
+                          >
+                            No Visits Today
+                          </td>
+
+                        </tr>
+
+                      )}
+
+                    </tbody>
+
+                  </table>
+
+                </div>
+
+              </div>
+
+              {/* =================================================
+                  BOTTOM QUICK STATS
+              ================================================= */}
+
+              <div className="bottom-summary">
+
+                <div className="mini-stat">
+                  <span>Today's Visits</span>
+                  <strong>
+                    {dashboard.todayVisitList?.length ||
+                      0}
+                  </strong>
+                </div>
+
+                <div className="mini-stat">
+                  <span>Missed Follow-ups</span>
+                  <strong>
+                    {dashboard.missedFollowups?.length ||
+                      0}
+                  </strong>
+                </div>
+
+                <div className="mini-stat">
+                  <span>Projects</span>
+                  <strong>
+                    {dashboard.projects?.length ||
+                      0}
+                  </strong>
+                </div>
+
+                <div className="mini-stat">
+                  <span>Active Executives</span>
+                  <strong>
+                    {dashboard.executives?.filter(
+                      (e) =>
+                        e.name &&
+                        e.name.trim() !== ""
+                    ).length || 0}
+                  </strong>
+                </div>
+
+              </div>
+
+            </>
+
+          )}
+
+        </div>
 
       </div>
 
-    </div>
     </div>
   );
 }
