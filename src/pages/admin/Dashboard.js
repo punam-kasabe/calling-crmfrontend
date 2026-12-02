@@ -344,31 +344,142 @@ else if (item.title === "Reception Entries") {
             <div className="dashboard-row mt-4">
 
 
-              {/* ASSIGNMENT */}
+            {/* LEAD ASSIGNMENT VS CONVERSION */}
 
-              <div className="chart-half">
+          <div className="chart-half">
 
-                <div className="chart-card">
+          <div className="chart-card">
 
-                  <h5>Lead Assignment Summary</h5>
+    <h5>Lead Assignment vs Conversion</h5>
+    <div
+  style={{
+    fontSize: "12px",
+    color: "#888",
+    marginBottom: "12px"
+  }}
+>
+  Executive-wise assigned leads, bookings and conversion performance
+</div>
 
-                  <Doughnut
-                    data={{
-                      labels:
-                        dashboard.assignments?.map(i => i.name),
+    <div className="table-responsive">
 
-                      datasets: [
-                        {
-                          data:
-                            dashboard.assignments?.map(i => i.count)
-                        }
-                      ]
-                    }}
-                  />
+      <table className="table table-bordered">
 
-                </div>
+        <thead>
 
-              </div>
+          <tr>
+
+            <th>Executive</th>
+
+            <th>Leads</th>
+
+            <th>Bookings</th>
+
+            <th>Conversion</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          {dashboard.executives?.length > 0 ? (
+
+            dashboard.executives
+
+              .filter(
+                (e) =>
+                  e.name &&
+                  e.name.trim() !== ""
+              )
+
+              .map((e, i) => {
+
+                const leads = Number(e.total || 0);
+
+                const bookings = Number(e.booked || 0);
+
+                const conversion =
+                  leads > 0
+                    ? ((bookings / leads) * 100).toFixed(2)
+                    : "0.00";
+
+                return (
+
+                  <tr key={i}>
+
+                    <td>
+
+                      {e.name?.includes("@")
+                        ? e.name.split("@")[0]
+                        : e.name}
+
+                    </td>
+
+                    <td>
+
+                      {leads}
+
+                    </td>
+
+                    <td>
+
+                      {bookings}
+
+                    </td>
+
+                    <td>
+
+                      <span
+                        style={{
+                          fontWeight: "600",
+                          color:
+                            Number(conversion) >= 1
+                              ? "#198754"
+                              : Number(conversion) >= 0.5
+                              ? "#b77900"
+                              : "#d6334c"
+                        }}
+                      >
+
+                        {conversion}%
+
+                      </span>
+
+                    </td>
+
+                  </tr>
+
+                );
+
+              })
+
+          ) : (
+
+            <tr>
+
+              <td
+                colSpan="4"
+                align="center"
+              >
+
+                No Executive Data
+
+              </td>
+
+            </tr>
+
+          )}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
 
               {/* LEADERBOARD */}
 
