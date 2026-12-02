@@ -361,9 +361,9 @@ else if (item.title === "Reception Entries") {
   Executive-wise assigned leads, bookings and conversion performance
 </div>
 
-    <div className="table-responsive">
+ <div className="assignment-conversion-table">
 
-      <table className="table table-bordered">
+  <table className="table table-bordered assignment-table">
 
         <thead>
 
