@@ -5,7 +5,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import axios from "axios";
 import {
   Pie,
-  Doughnut
+ 
 } from "react-chartjs-2";
 import CountUp from "react-countup";
 import "chart.js/auto";
@@ -352,12 +352,12 @@ else if (item.title === "Reception Entries") {
 
     <h5>Lead Assignment vs Conversion</h5>
     <div
-  style={{
+     style={{
     fontSize: "12px",
     color: "#888",
     marginBottom: "12px"
-  }}
->
+    }}
+      >
   Executive-wise assigned leads, bookings and conversion performance
 </div>
 
