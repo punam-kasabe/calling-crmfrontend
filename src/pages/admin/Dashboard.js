@@ -782,188 +782,187 @@ export default function Dashboard() {
                     </button>
 
                   </div>
+<div className="performance-table-wrapper">
 
-                  <div className="performance-table-wrapper">
+  <table className="performance-table">
 
-                    <table className="performance-table">
+    <thead>
+      <tr>
+        <th>Executive</th>
+        <th>Today</th>
+        <th>Total</th>
+        <th>Interested</th>
+        <th>Visits</th>
+        <th>Booked</th>
+        <th>Conversion Rate</th>
+        <th>Pending</th>
+      </tr>
+    </thead>
 
-                      <thead>
+    <tbody>
 
-                        <tr>
-                          <th>
-                            Executive
-                          </th>
+      {dashboard.executives?.filter(
+        (e) =>
+          e?.name &&
+          e.name.trim() !== ""
+      ).length > 0 ? (
 
-                          <th>
-                            Today
-                          </th>
+        dashboard.executives
+          .filter(
+            (e) =>
+              e?.name &&
+              e.name.trim() !== ""
+          )
+          .map((e, i) => {
 
-                          <th>
-                            Total
-                          </th>
+            const total =
+              Number(e.total || 0);
 
-                          <th>
-                            Interested
-                          </th>
+            const booked =
+              Number(e.booked || 0);
 
-                          <th>
-                            Visits
-                          </th>
+            const conversionRate =
+              total > 0
+                ? ((booked / total) * 100).toFixed(1)
+                : "0.0";
 
-                          <th>
-                            Booked
-                          </th>
+            return (
+              <tr
+                key={
+                  e._id ||
+                  e.email ||
+                  i
+                }
+              >
 
-                          <th>
-                            Pending
-                          </th>
-                        </tr>
+                {/* EXECUTIVE */}
+                <td>
 
-                      </thead>
+                  <div className="executive-cell">
 
-                      <tbody>
+                    <div className="executive-avatar">
 
-                        {dashboard
-                          .executives
-                          ?.filter(
-                            (e) =>
-                              e?.name &&
-                              e.name.trim() !== ""
-                          )
-                          .length >
-                        0 ? (
+                      {getName(e.name)
+                        .charAt(0)
+                        .toUpperCase()}
 
-                          dashboard.executives
-                            .filter(
-                              (e) =>
-                                e?.name &&
-                                e.name.trim() !== ""
-                            )
-                            .map(
-                              (
-                                e,
-                                i
-                              ) => (
+                    </div>
 
-                                <tr
-                                  key={
-                                    e._id ||
-                                    e.email ||
-                                    i
-                                  }
-                                >
+                    <span className="executive-name">
 
-                                  <td>
+                      {getName(e.name)}
 
-                                    <div className="executive-cell">
-
-                                      <div className="executive-avatar">
-
-                                        {getName(
-                                          e.name
-                                        )
-                                          .charAt(
-                                            0
-                                          )
-                                          .toUpperCase()}
-
-                                      </div>
-
-                                      <span className="executive-name">
-
-                                        {getName(
-                                          e.name
-                                        )}
-
-                                      </span>
-
-                                    </div>
-
-                                  </td>
-
-                                  <td>
-                                    {formatNumber(
-                                      e.todayAssigned
-                                    )}
-                                  </td>
-
-                                  <td>
-                                    {formatNumber(
-                                      e.total
-                                    )}
-                                  </td>
-
-                                  <td>
-                                    {formatNumber(
-                                      e.interested
-                                    )}
-                                  </td>
-
-                                  <td>
-                                    {formatNumber(
-                                      e.siteVisits
-                                    )}
-                                  </td>
-
-                                  <td>
-
-                                    <span className="booked-value">
-
-                                      {formatNumber(
-                                        e.booked
-                                      )}
-
-                                    </span>
-
-                                  </td>
-
-                                  <td>
-
-                                    <span
-                                      className={
-                                        Number(
-                                          e.pending ||
-                                            0
-                                        ) > 0
-                                          ? "pending-value"
-                                          : "normal-value"
-                                      }
-                                    >
-
-                                      {formatNumber(
-                                        e.pending
-                                      )}
-
-                                    </span>
-
-                                  </td>
-
-                                </tr>
-                              )
-                            )
-
-                        ) : (
-
-                          <tr>
-
-                            <td
-                              colSpan={7}
-                              className="empty-cell"
-                            >
-                              No Executive
-                              Data
-                            </td>
-
-                          </tr>
-
-                        )}
-
-                      </tbody>
-
-                    </table>
+                    </span>
 
                   </div>
 
+                </td>
+
+                {/* TODAY */}
+                <td>
+                  {formatNumber(
+                    e.todayAssigned
+                  )}
+                </td>
+
+                {/* TOTAL */}
+                <td>
+                  {formatNumber(
+                    e.total
+                  )}
+                </td>
+
+                {/* INTERESTED */}
+                <td>
+                  {formatNumber(
+                    e.interested
+                  )}
+                </td>
+
+                {/* VISITS */}
+                <td>
+                  {formatNumber(
+                    e.siteVisits
+                  )}
+                </td>
+
+                {/* BOOKED */}
+                <td>
+
+                  <span className="booked-value">
+
+                    {formatNumber(
+                      e.booked
+                    )}
+
+                  </span>
+
+                </td>
+
+                {/* CONVERSION RATE */}
+                <td>
+
+                  <span
+                    className={
+                      Number(
+                        conversionRate
+                      ) > 0
+                        ? "conversion-value"
+                        : "conversion-zero"
+                    }
+                  >
+
+                    {conversionRate}%
+
+                  </span>
+
+                </td>
+
+                {/* PENDING */}
+                <td>
+
+                  <span
+                    className={
+                      Number(
+                        e.pending || 0
+                      ) > 0
+                        ? "pending-value"
+                        : "normal-value"
+                    }
+                  >
+
+                    {formatNumber(
+                      e.pending
+                    )}
+
+                  </span>
+
+                </td>
+
+              </tr>
+            );
+          })
+
+      ) : (
+
+        <tr>
+
+          <td
+            colSpan={8}
+            className="empty-cell"
+          >
+            No Executive Data
+          </td>
+
+        </tr>
+
+      )}
+
+    </tbody>
+
+  </table>
+
+</div>
                 </div>
 
                 {/* TEAM LEADERBOARD */}
