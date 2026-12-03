@@ -106,35 +106,125 @@ export default function Dashboard() {
      FETCH DASHBOARD
   ========================================================= */
 
-  const fetchDashboard = useCallback(async () => {
-    try {
-      if (!user?.email || !user?.role) {
-        setLoading(false);
-        return;
+ const fetchDashboard = useCallback(async () => {
+  if (!user?.email || !user?.role) {
+    setLoading(false);
+    return;
+  }
+
+  try {
+    const res = await axios.get(
+      `${API}/dashboard-full`,
+      {
+        params: {
+          email: user.email,
+          role: user.role,
+        },
+        timeout: 30000,
       }
+    );
 
-      setLoading(true);
+    const data = res.data || {};
 
-      const res = await axios.get(
-        `${API}/dashboard-full`,
-        {
-          params: {
-            email: user.email,
-            role: user.role,
-          },
-        }
-      );
+    setDashboard({
+      total: Number(data.total || 0),
+      new: Number(data.new || 0),
+      interested: Number(data.interested || 0),
+      booked: Number(data.booked || 0),
+      not_interested: Number(
+        data.not_interested || 0
+      ),
+      pending: Number(data.pending || 0),
 
-      setDashboard(res.data || {});
-    } catch (err) {
-      console.error(
-        "Dashboard Error ❌",
-        err
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
+      statusData:
+        Array.isArray(data.statusData)
+          ? data.statusData
+          : [],
+
+      executives:
+        Array.isArray(data.executives)
+          ? data.executives
+          : [],
+
+      assignments:
+        Array.isArray(data.assignments)
+          ? data.assignments
+          : [],
+
+      leaderboard:
+        Array.isArray(data.leaderboard)
+          ? data.leaderboard
+          : [],
+
+      bookingPerformance:
+        Array.isArray(
+          data.bookingPerformance
+        )
+          ? data.bookingPerformance
+          : [],
+
+      followups:
+        Array.isArray(data.followups)
+          ? data.followups
+          : [],
+
+      missedFollowups:
+        Array.isArray(
+          data.missedFollowups
+        )
+          ? data.missedFollowups
+          : [],
+
+      projects:
+        Array.isArray(data.projects)
+          ? data.projects
+          : [],
+
+      sources:
+        Array.isArray(data.sources)
+          ? data.sources
+          : [],
+
+      revenue:
+        Array.isArray(data.revenue)
+          ? data.revenue
+          : [],
+
+      activities:
+        Array.isArray(data.activities)
+          ? data.activities
+          : [],
+
+      weekly:
+        Array.isArray(data.weekly)
+          ? data.weekly
+          : [],
+
+      todayVisitList:
+        Array.isArray(
+          data.todayVisitList
+        )
+          ? data.todayVisitList
+          : [],
+
+      receptionEntries:
+        Number(
+          data.receptionEntries || 0
+        ),
+    });
+  } catch (err) {
+    console.error(
+      "Dashboard Error ❌",
+      err
+    );
+
+    setDashboard((prev) => ({
+      ...prev,
+    }));
+  } finally {
+    setLoading(false);
+  }
+}, [user]);
 
   useEffect(() => {
     fetchDashboard();
