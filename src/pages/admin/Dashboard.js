@@ -2,6 +2,7 @@ import Sidebar from "../../components/Sidebar";
 import "../../styles/dashboard.css";
 
 import { useNavigate } from "react-router-dom";
+
 import {
   useEffect,
   useState,
@@ -61,9 +62,7 @@ export default function Dashboard() {
 
   const user = useMemo(() => {
     try {
-      return (
-        JSON.parse(localStorage.getItem("user")) || {}
-      );
+      return JSON.parse(localStorage.getItem("user")) || {};
     } catch {
       return {};
     }
@@ -107,40 +106,35 @@ export default function Dashboard() {
      FETCH DASHBOARD
   ========================================================= */
 
-  const fetchDashboard = useCallback(
-    async () => {
-      try {
-        if (!user?.email || !user?.role) {
-          setLoading(false);
-          return;
-        }
-
-        setLoading(true);
-
-        const res = await axios.get(
-          `${API}/dashboard-full`,
-          {
-            params: {
-              email: user.email,
-              role: user.role,
-            },
-          }
-        );
-
-        setDashboard(
-          res.data || {}
-        );
-      } catch (err) {
-        console.error(
-          "Dashboard Error ❌",
-          err
-        );
-      } finally {
+  const fetchDashboard = useCallback(async () => {
+    try {
+      if (!user?.email || !user?.role) {
         setLoading(false);
+        return;
       }
-    },
-    [user]
-  );
+
+      setLoading(true);
+
+      const res = await axios.get(
+        `${API}/dashboard-full`,
+        {
+          params: {
+            email: user.email,
+            role: user.role,
+          },
+        }
+      );
+
+      setDashboard(res.data || {});
+    } catch (err) {
+      console.error(
+        "Dashboard Error ❌",
+        err
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
 
   useEffect(() => {
     fetchDashboard();
@@ -180,15 +174,11 @@ export default function Dashboard() {
   ========================================================= */
 
   const totalSiteVisits = useMemo(() => {
-    if (
-      dashboard?.executives?.length
-    ) {
+    if (dashboard?.executives?.length) {
       return dashboard.executives.reduce(
         (sum, item) =>
           sum +
-          Number(
-            item.siteVisits || 0
-          ),
+          Number(item.siteVisits || 0),
         0
       );
     }
@@ -200,121 +190,114 @@ export default function Dashboard() {
      ACTIVE EXECUTIVES
   ========================================================= */
 
-  const activeExecutives =
-    useMemo(() => {
-      return (
-        dashboard.executives?.filter(
-          (e) =>
-            e?.name &&
-            e.name.trim() !== ""
-        ).length || 0
-      );
-    }, [dashboard.executives]);
+  const activeExecutives = useMemo(() => {
+    return (
+      dashboard.executives?.filter(
+        (e) =>
+          e?.name &&
+          e.name.trim() !== ""
+      ).length || 0
+    );
+  }, [dashboard.executives]);
 
   /* =========================================================
      STATUS CHART
   ========================================================= */
 
-  const statusChartData =
-    useMemo(() => {
-      const data =
-        dashboard.statusData ||
-        [];
+  const statusChartData = useMemo(() => {
+    const data =
+      dashboard.statusData || [];
 
-      if (!data.length) {
-        return {
-          labels: ["No Data"],
-
-          datasets: [
-            {
-              data: [1],
-              backgroundColor: [
-                "#e9edf5",
-              ],
-              borderWidth: 0,
-            },
-          ],
-        };
-      }
-
+    if (!data.length) {
       return {
-        labels: data.map(
-          (item) =>
-            item.name ||
-            item.status ||
-            item.label ||
-            "-"
-        ),
-
+        labels: ["No Data"],
         datasets: [
           {
-            data: data.map(
-              (item) =>
-                Number(
-                  item.count ??
-                    item.total ??
-                    item.value ??
-                    0
-                )
-            ),
-
+            data: [1],
             backgroundColor: [
-              "#18b978",
-              "#f5a623",
-              "#7b61ff",
-              "#ef4f81",
-              "#aeb7c8",
-              "#42a5f5",
-              "#c23a62",
+              "#e9edf5",
             ],
-
-            borderWidth: 3,
-            borderColor:
-              "#ffffff",
+            borderWidth: 0,
           },
         ],
       };
-    }, [dashboard.statusData]);
+    }
+
+    return {
+      labels: data.map(
+        (item) =>
+          item.name ||
+          item.status ||
+          item.label ||
+          "-"
+      ),
+
+      datasets: [
+        {
+          data: data.map(
+            (item) =>
+              Number(
+                item.count ??
+                  item.total ??
+                  item.value ??
+                  0
+              )
+          ),
+
+          backgroundColor: [
+            "#18b978",
+            "#f5a623",
+            "#7b61ff",
+            "#ef4f81",
+            "#aeb7c8",
+            "#42a5f5",
+            "#c23a62",
+          ],
+
+          borderWidth: 3,
+          borderColor: "#ffffff",
+        },
+      ],
+    };
+  }, [dashboard.statusData]);
 
   /* =========================================================
      BOOKING CHART
   ========================================================= */
 
-  const bookingChartData =
-    useMemo(() => {
-      const data =
-        dashboard.bookingPerformance ||
-        [];
+  const bookingChartData = useMemo(() => {
+    const data =
+      dashboard.bookingPerformance ||
+      [];
 
-      return {
-        labels: data.map(
-          (item) =>
-            getName(item.name)
-        ),
+    return {
+      labels: data.map(
+        (item) =>
+          getName(item.name)
+      ),
 
-        datasets: [
-          {
-            label: "Bookings",
+      datasets: [
+        {
+          label: "Bookings",
 
-            data: data.map(
-              (item) =>
-                Number(
-                  item.count || 0
-                )
-            ),
+          data: data.map(
+            (item) =>
+              Number(
+                item.count || 0
+              )
+          ),
 
-            backgroundColor:
-              "#b10432",
+          backgroundColor:
+            "#b10432",
 
-            borderRadius: 7,
-
-            barThickness: 22,
-          },
-        ],
-      };
-    }, [
-      dashboard.bookingPerformance,
-    ]);
+          borderRadius: 7,
+          barThickness: 22,
+        },
+      ],
+    };
+  }, [
+    dashboard.bookingPerformance,
+  ]);
 
   /* =========================================================
      KPI CARDS
@@ -421,9 +404,7 @@ export default function Dashboard() {
 
       <Sidebar
         isOpen={isOpen}
-        toggleSidebar={
-          toggleSidebar
-        }
+        toggleSidebar={toggleSidebar}
       />
 
       {/* =====================================================
@@ -476,6 +457,7 @@ export default function Dashboard() {
                   <div className="title-line"></div>
 
                   <div>
+
                     <h1>
                       Calling CRM
                       Dashboard
@@ -485,13 +467,12 @@ export default function Dashboard() {
                       Track. Manage.
                       Convert.
                     </p>
+
                   </div>
 
                 </div>
 
                 <div className="dashboard-header-right">
-
-                  {/* DATE */}
 
                   <div className="date-box">
 
@@ -509,8 +490,6 @@ export default function Dashboard() {
 
                   </div>
 
-                  {/* REFRESH */}
-
                   <button
                     type="button"
                     className="refresh-dashboard-btn"
@@ -524,8 +503,6 @@ export default function Dashboard() {
                     />
                   </button>
 
-                  {/* NOTIFICATION */}
-
                   <div className="notification-box">
 
                     <Bell
@@ -537,8 +514,6 @@ export default function Dashboard() {
                     </span>
 
                   </div>
-
-                  {/* PROFILE */}
 
                   <div className="profile-box">
 
@@ -602,12 +577,14 @@ export default function Dashboard() {
                         <div className="kpi-top">
 
                           <div className="kpi-icon">
+
                             <Icon
                               size={20}
                               strokeWidth={
                                 2.2
                               }
                             />
+
                           </div>
 
                           <div className="kpi-title">
@@ -630,9 +607,7 @@ export default function Dashboard() {
                               item.value ||
                                 0
                             )}
-                            duration={
-                              1
-                            }
+                            duration={1}
                             separator=","
                           />
 
@@ -671,9 +646,7 @@ export default function Dashboard() {
 
               <div className="dashboard-two-column">
 
-                {/* =================================================
-                    EXECUTIVE PERFORMANCE
-                ================================================= */}
+                {/* EXECUTIVE PERFORMANCE */}
 
                 <div className="modern-card executive-card">
 
@@ -727,7 +700,6 @@ export default function Dashboard() {
                       <thead>
 
                         <tr>
-
                           <th>
                             Executive
                           </th>
@@ -755,7 +727,6 @@ export default function Dashboard() {
                           <th>
                             Pending
                           </th>
-
                         </tr>
 
                       </thead>
@@ -797,6 +768,7 @@ export default function Dashboard() {
                                     <div className="executive-cell">
 
                                       <div className="executive-avatar">
+
                                         {getName(
                                           e.name
                                         )
@@ -804,12 +776,15 @@ export default function Dashboard() {
                                             0
                                           )
                                           .toUpperCase()}
+
                                       </div>
 
                                       <span className="executive-name">
+
                                         {getName(
                                           e.name
                                         )}
+
                                       </span>
 
                                     </div>
@@ -843,9 +818,11 @@ export default function Dashboard() {
                                   <td>
 
                                     <span className="booked-value">
+
                                       {formatNumber(
                                         e.booked
                                       )}
+
                                     </span>
 
                                   </td>
@@ -857,21 +834,21 @@ export default function Dashboard() {
                                         Number(
                                           e.pending ||
                                             0
-                                        ) >
-                                        0
+                                        ) > 0
                                           ? "pending-value"
                                           : "normal-value"
                                       }
                                     >
+
                                       {formatNumber(
                                         e.pending
                                       )}
+
                                     </span>
 
                                   </td>
 
                                 </tr>
-
                               )
                             )
 
@@ -880,9 +857,7 @@ export default function Dashboard() {
                           <tr>
 
                             <td
-                              colSpan={
-                                7
-                              }
+                              colSpan={7}
                               className="empty-cell"
                             >
                               No Executive
@@ -901,9 +876,7 @@ export default function Dashboard() {
 
                 </div>
 
-                {/* =================================================
-                    TEAM LEADERBOARD
-                ================================================= */}
+                {/* TEAM LEADERBOARD */}
 
                 <div className="modern-card leaderboard-card">
 
@@ -993,11 +966,11 @@ export default function Dashboard() {
                               >
 
                                 <div className="rank">
-                                  {index +
-                                    1}
+                                  {index + 1}
                                 </div>
 
                                 <div className="leader-avatar">
+
                                   {getName(
                                     l.name
                                   )
@@ -1005,6 +978,7 @@ export default function Dashboard() {
                                       0
                                     )
                                     .toUpperCase()}
+
                                 </div>
 
                                 <div className="leader-name">
@@ -1056,9 +1030,7 @@ export default function Dashboard() {
 
               <div className="analytics-grid">
 
-                {/* =================================================
-                    STATUS DISTRIBUTION
-                ================================================= */}
+                {/* STATUS DISTRIBUTION */}
 
                 <div className="modern-card analytics-card">
 
@@ -1108,14 +1080,12 @@ export default function Dashboard() {
                           cutout:
                             "68%",
 
-                          plugins:
-                            {
-                              legend:
-                                {
-                                  display:
-                                    false,
-                                },
+                          plugins: {
+                            legend: {
+                              display:
+                                false,
                             },
+                          },
                         }}
                       />
 
@@ -1137,10 +1107,7 @@ export default function Dashboard() {
 
                     <div className="status-legend">
 
-                      {(
-                        dashboard.statusData ||
-                        []
-                      )
+                      {(dashboard.statusData || [])
                         .slice(
                           0,
                           5
@@ -1209,9 +1176,7 @@ export default function Dashboard() {
 
                 </div>
 
-                {/* =================================================
-                    BOOKING PERFORMANCE
-                ================================================= */}
+                {/* BOOKING PERFORMANCE */}
 
                 <div className="modern-card analytics-card booking-card">
 
@@ -1263,58 +1228,50 @@ export default function Dashboard() {
                           maintainAspectRatio:
                             false,
 
-                          plugins:
-                            {
-                              legend:
-                                {
-                                  display:
-                                    false,
-                                },
+                          plugins: {
+                            legend: {
+                              display:
+                                false,
                             },
+                          },
 
-                          scales:
-                            {
-                              x: {
-                                grid:
-                                  {
-                                    display:
-                                      false,
-                                  },
-
-                                ticks:
-                                  {
-                                    maxRotation:
-                                      0,
-
-                                    minRotation:
-                                      0,
-
-                                    autoSkip:
-                                      true,
-                                  },
+                          scales: {
+                            x: {
+                              grid: {
+                                display:
+                                  false,
                               },
 
-                              y: {
-                                beginAtZero:
+                              ticks: {
+                                maxRotation:
+                                  0,
+
+                                minRotation:
+                                  0,
+
+                                autoSkip:
                                   true,
-
-                                ticks:
-                                  {
-                                    precision:
-                                      0,
-                                  },
                               },
                             },
+
+                            y: {
+                              beginAtZero:
+                                true,
+
+                              ticks: {
+                                precision:
+                                  0,
+                              },
+                            },
+                          },
                         }}
                       />
 
                     ) : (
 
                       <div className="empty-chart">
-
                         No Booking
                         Data
-
                       </div>
 
                     )}
@@ -1323,9 +1280,7 @@ export default function Dashboard() {
 
                 </div>
 
-                {/* =================================================
-                    RECENT ACTIVITY
-                ================================================= */}
+                {/* RECENT ACTIVITY */}
 
                 <div className="modern-card analytics-card activity-card">
 
@@ -1357,6 +1312,11 @@ export default function Dashboard() {
 
                     <button
                       className="view-all-btn"
+                      onClick={() =>
+                        navigate(
+                          "/reports"
+                        )
+                      }
                     >
                       View All
                       <ArrowUpRight
@@ -1394,8 +1354,7 @@ export default function Dashboard() {
 
                               <div className="activity-icon">
 
-                                {i %
-                                  2 ===
+                                {i % 2 ===
                                 0 ? (
                                   <Phone
                                     size={
@@ -1435,7 +1394,6 @@ export default function Dashboard() {
                               </div>
 
                             </div>
-
                           )
                         )
 
@@ -1623,9 +1581,7 @@ export default function Dashboard() {
                         <tr>
 
                           <td
-                            colSpan={
-                              7
-                            }
+                            colSpan={7}
                             className="empty-cell"
                           >
                             No Visits
@@ -1742,9 +1698,7 @@ export default function Dashboard() {
                     </span>
 
                     <strong>
-                      {
-                        activeExecutives
-                      }
+                      {activeExecutives}
                     </strong>
 
                   </div>
