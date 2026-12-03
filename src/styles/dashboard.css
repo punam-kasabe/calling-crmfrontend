@@ -32,11 +32,13 @@ body,
 .dashboard-container {
   min-height: 100vh;
   width: 100%;
-  padding: 78px 24px 35px;
+  padding: 78px 20px 35px;
   background: #f4f6f9;
+
   transition:
     margin-left 0.3s ease,
     width 0.3s ease;
+
   overflow-x: hidden;
 }
 
@@ -62,10 +64,12 @@ body,
 
 .dashboard-loading {
   min-height: 70vh;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   text-align: center;
 }
 
@@ -84,9 +88,12 @@ body,
 .loading-spinner {
   width: 38px;
   height: 38px;
+
   border: 4px solid #e8eaf0;
   border-top-color: #b10432;
+
   border-radius: 50%;
+
   animation: dashboardSpin 0.8s linear infinite;
 }
 
@@ -103,7 +110,7 @@ body,
 .dashboard-header {
   width: 100%;
   min-height: 72px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 
   display: flex;
   align-items: center;
@@ -116,6 +123,7 @@ body,
   display: flex;
   align-items: center;
   gap: 12px;
+
   min-width: 0;
 }
 
@@ -135,16 +143,21 @@ body,
 
 .dashboard-title h1 {
   margin: 0;
+
   color: #151923;
+
   font-size: 28px;
   line-height: 1.15;
+
   font-weight: 750;
   letter-spacing: -0.3px;
 }
 
 .dashboard-title p {
   margin-top: 5px;
+
   color: #8b95a7;
+
   font-size: 12px;
   font-weight: 500;
 }
@@ -152,12 +165,14 @@ body,
 .dashboard-header-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+
+  gap: 8px;
+
   flex-shrink: 0;
 }
 
 /* =========================================================
-   DATE BOX
+   DATE
 ========================================================= */
 
 .date-box {
@@ -166,6 +181,7 @@ body,
 
   display: flex;
   align-items: center;
+
   gap: 7px;
 
   border: 1px solid #e5e8ef;
@@ -240,6 +256,7 @@ body,
 
 .notification-count {
   position: absolute;
+
   top: -4px;
   right: -4px;
 
@@ -256,6 +273,7 @@ body,
   color: #ffffff;
 
   border: 2px solid #f4f6f9;
+
   border-radius: 20px;
 
   font-size: 8px;
@@ -268,10 +286,12 @@ body,
 
 .profile-box {
   min-height: 40px;
+
   padding: 4px 9px 4px 5px;
 
   display: flex;
   align-items: center;
+
   gap: 8px;
 
   border: 1px solid #e5e8ef;
@@ -311,6 +331,7 @@ body,
   white-space: nowrap;
 
   color: #334155;
+
   font-size: 11px;
   font-weight: 650;
 }
@@ -327,9 +348,9 @@ body,
   grid-template-columns:
     repeat(4, minmax(0, 1fr)) !important;
 
-  gap: 15px;
+  gap: 13px;
 
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 /* =========================================================
@@ -338,14 +359,14 @@ body,
 
 .kpi-card {
   min-width: 0;
-  min-height: 142px;
+  min-height: 136px;
 
   position: relative;
 
-  padding: 17px 17px 14px;
+  padding: 16px 16px 13px;
 
   border: 1px solid #e9edf3;
-  border-radius: 15px;
+  border-radius: 14px;
 
   background: #ffffff;
 
@@ -375,24 +396,24 @@ body,
   display: grid;
 
   grid-template-columns:
-    40px
+    38px
     minmax(0, 1fr)
     20px;
 
   align-items: center;
 
-  gap: 9px;
+  gap: 8px;
 }
 
 .kpi-icon {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border-radius: 11px;
+  border-radius: 10px;
 }
 
 .kpi-title {
@@ -413,11 +434,11 @@ body,
 }
 
 .kpi-value {
-  margin-top: 15px;
+  margin-top: 14px;
 
   color: #111827;
 
-  font-size: 29px;
+  font-size: 28px;
   line-height: 1;
 
   font-weight: 800;
@@ -426,10 +447,11 @@ body,
 }
 
 .kpi-change {
-  margin-top: 11px;
+  margin-top: 10px;
 
   display: flex;
   align-items: center;
+
   gap: 5px;
 
   font-size: 10px;
@@ -446,6 +468,7 @@ body,
 
 .kpi-change small {
   color: #a0a8b6;
+
   font-size: 9px;
   font-weight: 500;
 }
@@ -509,7 +532,7 @@ body,
 }
 
 /* =========================================================
-   TWO COLUMN AREA
+   TWO COLUMN
 ========================================================= */
 
 .dashboard-two-column {
@@ -518,18 +541,18 @@ body,
   display: grid !important;
 
   grid-template-columns:
-    minmax(0, 1.7fr)
-    minmax(300px, 0.8fr) !important;
+    minmax(0, 1.72fr)
+    minmax(270px, 0.78fr) !important;
 
-  gap: 18px;
+  gap: 16px;
 
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 
   align-items: stretch;
 }
 
 /* =========================================================
-   COMMON MODERN CARD
+   COMMON CARD
 ========================================================= */
 
 .modern-card {
@@ -539,7 +562,7 @@ body,
   background: #ffffff;
 
   border: 1px solid #e9edf3;
-  border-radius: 15px;
+  border-radius: 14px;
 
   box-shadow:
     0 4px 15px rgba(15, 23, 42, 0.045);
@@ -552,15 +575,15 @@ body,
 ========================================================= */
 
 .section-header {
-  min-height: 68px;
+  min-height: 64px;
 
-  padding: 16px 18px;
+  padding: 14px 16px;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  gap: 15px;
+  gap: 12px;
 
   border-bottom: 1px solid #eef1f5;
 }
@@ -571,20 +594,20 @@ body,
   display: flex;
   align-items: center;
 
-  gap: 10px;
+  gap: 9px;
 }
 
 .section-icon {
-  width: 35px;
-  height: 35px;
+  width: 34px;
+  height: 34px;
 
-  flex: 0 0 35px;
+  flex: 0 0 34px;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  border-radius: 10px;
+  border-radius: 9px;
 
   background: #f5eef1;
   color: #b10432;
@@ -600,7 +623,7 @@ body,
 
   color: #1e293b;
 
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.25;
 
   font-weight: 750;
@@ -620,9 +643,9 @@ body,
 ========================================================= */
 
 .view-all-btn {
-  min-height: 31px;
+  min-height: 30px;
 
-  padding: 0 10px;
+  padding: 0 9px;
 
   display: inline-flex;
   align-items: center;
@@ -650,6 +673,7 @@ body,
 
 /* =========================================================
    EXECUTIVE PERFORMANCE TABLE
+   8 COLUMNS
 ========================================================= */
 
 .performance-table-wrapper {
@@ -663,72 +687,99 @@ body,
   border-collapse: collapse;
 
   table-layout: fixed;
+
+  min-width: 0;
 }
 
-/* 7 columns */
+/* =========================================================
+   COLUMN WIDTHS
+========================================================= */
 
-.performance-table th:nth-child(1) {
-  width: 25%;
+.performance-table th:nth-child(1),
+.performance-table td:nth-child(1) {
+  width: 22%;
 }
 
-.performance-table th:nth-child(2) {
+.performance-table th:nth-child(2),
+.performance-table td:nth-child(2) {
+  width: 9%;
+}
+
+.performance-table th:nth-child(3),
+.performance-table td:nth-child(3) {
   width: 10%;
 }
 
-.performance-table th:nth-child(3) {
-  width: 11%;
-}
-
-.performance-table th:nth-child(4) {
-  width: 14%;
-}
-
-.performance-table th:nth-child(5) {
-  width: 12%;
-}
-
-.performance-table th:nth-child(6) {
+.performance-table th:nth-child(4),
+.performance-table td:nth-child(4) {
   width: 13%;
 }
 
-.performance-table th:nth-child(7) {
-  width: 15%;
+.performance-table th:nth-child(5),
+.performance-table td:nth-child(5) {
+  width: 10%;
 }
+
+.performance-table th:nth-child(6),
+.performance-table td:nth-child(6) {
+  width: 11%;
+}
+
+.performance-table th:nth-child(7),
+.performance-table td:nth-child(7) {
+  width: 11%;
+}
+
+.performance-table th:nth-child(8),
+.performance-table td:nth-child(8) {
+  width: 14%;
+}
+
+/* =========================================================
+   TABLE HEADER
+========================================================= */
 
 .performance-table thead {
   background: #b10432;
 }
 
 .performance-table th {
-  height: 39px;
+  height: 36px;
 
-  padding: 7px 5px;
+  padding: 6px 3px;
 
   color: #ffffff;
 
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 750;
 
   text-align: center;
 
   white-space: nowrap;
+
+  overflow: hidden;
 }
 
 .performance-table th:first-child {
   text-align: left;
-  padding-left: 15px;
+
+  padding-left: 12px;
 }
 
-.performance-table td {
-  height: 47px;
+/* =========================================================
+   TABLE BODY
+========================================================= */
 
-  padding: 7px 5px;
+.performance-table td {
+  height: 44px;
+
+  padding: 6px 3px;
 
   border-bottom: 1px solid #eef1f5;
 
   color: #475569;
 
-  font-size: 10px;
+  font-size: 9px;
 
   text-align: center;
 
@@ -741,11 +792,13 @@ body,
 
 .performance-table td:first-child {
   text-align: left;
-  padding-left: 15px;
+
+  padding-left: 12px;
 }
 
 .performance-table tbody tr {
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease;
 }
 
 .performance-table tbody tr:hover {
@@ -762,14 +815,14 @@ body,
   display: flex;
   align-items: center;
 
-  gap: 7px;
+  gap: 6px;
 }
 
 .executive-avatar {
-  width: 27px;
-  height: 27px;
+  width: 25px;
+  height: 25px;
 
-  flex: 0 0 27px;
+  flex: 0 0 25px;
 
   display: flex;
   align-items: center;
@@ -785,7 +838,7 @@ body,
 
   color: #ffffff;
 
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 800;
 }
 
@@ -798,24 +851,89 @@ body,
 
   color: #334155;
 
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 650;
 }
 
+/* =========================================================
+   BOOKED
+========================================================= */
+
 .booked-value {
   color: #16a36b;
+
   font-weight: 800;
+
+  font-size: 9px;
 }
+
+/* =========================================================
+   PENDING
+========================================================= */
 
 .pending-value {
   color: #d97706;
+
   font-weight: 800;
+
+  font-size: 9px;
 }
 
 .normal-value {
   color: #64748b;
+
   font-weight: 650;
 }
+
+/* =========================================================
+   CONVERSION RATE
+========================================================= */
+
+.conversion-value {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-width: 45px;
+
+  padding: 4px 6px;
+
+  border-radius: 20px;
+
+  background: #ecfdf3;
+
+  color: #168a5a;
+
+  font-size: 8px;
+
+  font-weight: 850;
+}
+
+.conversion-zero {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-width: 45px;
+
+  padding: 4px 6px;
+
+  border-radius: 20px;
+
+  background: #f4f5f7;
+
+  color: #8b95a7;
+
+  font-size: 8px;
+
+  font-weight: 800;
+}
+
+/* =========================================================
+   EMPTY CELL
+========================================================= */
 
 .empty-cell {
   height: 100px !important;
@@ -833,28 +951,29 @@ body,
 
 .leaderboard-list {
   width: 100%;
-  padding: 6px 15px 12px;
+
+  padding: 5px 14px 10px;
 }
 
 .leader-item {
   width: 100%;
 
-  min-height: 52px;
+  min-height: 49px;
 
   display: grid;
 
   grid-template-columns:
-    23px
-    31px
-    minmax(80px, 0.8fr)
-    minmax(70px, 1fr)
-    35px;
+    22px
+    29px
+    minmax(70px, 0.8fr)
+    minmax(60px, 1fr)
+    34px;
 
   align-items: center;
 
-  gap: 7px;
+  gap: 6px;
 
-  padding: 8px 5px;
+  padding: 7px 4px;
 
   border-bottom: 1px solid #eef1f5;
 }
@@ -865,13 +984,14 @@ body,
 
 .leader-first {
   background: #fffafa;
+
   border-radius: 9px;
 }
 
 .rank {
   color: #7c8798;
 
-  font-size: 10px;
+  font-size: 9px;
 
   font-weight: 800;
 
@@ -879,8 +999,8 @@ body,
 }
 
 .leader-avatar {
-  width: 28px;
-  height: 28px;
+  width: 27px;
+  height: 27px;
 
   display: flex;
   align-items: center;
@@ -889,9 +1009,11 @@ body,
   border-radius: 50%;
 
   background: #f6edf1;
+
   color: #b10432;
 
-  font-size: 9px;
+  font-size: 8px;
+
   font-weight: 800;
 }
 
@@ -904,13 +1026,13 @@ body,
 
   color: #334155;
 
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 650;
 }
 
 .leader-progress {
   width: 100%;
-  height: 6px;
+  height: 5px;
 
   background: #f0f2f5;
 
@@ -936,7 +1058,7 @@ body,
 .leader-item strong {
   color: #b10432;
 
-  font-size: 10px;
+  font-size: 9px;
 
   font-weight: 800;
 
@@ -968,38 +1090,38 @@ body,
     minmax(0, 0.85fr)
     minmax(0, 1.15fr);
 
-  gap: 18px;
+  gap: 16px;
 
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
-
-/* =========================================================
-   DONUT CARD
-========================================================= */
 
 .analytics-card {
   min-width: 0;
 }
 
-.donut-wrapper {
-  min-height: 285px;
+/* =========================================================
+   DONUT
+========================================================= */
 
-  padding: 20px;
+.donut-wrapper {
+  min-height: 270px;
+
+  padding: 18px;
 
   display: grid;
 
   grid-template-columns:
-    minmax(190px, 0.9fr)
-    minmax(150px, 1.1fr);
+    minmax(175px, 0.9fr)
+    minmax(140px, 1.1fr);
 
   align-items: center;
 
-  gap: 12px;
+  gap: 10px;
 }
 
 .donut-chart {
   width: 100%;
-  height: 230px;
+  height: 220px;
 
   position: relative;
 }
@@ -1021,7 +1143,8 @@ body,
 .donut-center strong {
   color: #1e293b;
 
-  font-size: 23px;
+  font-size: 22px;
+
   font-weight: 800;
 }
 
@@ -1031,6 +1154,7 @@ body,
   color: #9aa3b2;
 
   font-size: 9px;
+
   font-weight: 600;
 }
 
@@ -1039,12 +1163,12 @@ body,
 }
 
 .status-row {
-  min-height: 31px;
+  min-height: 30px;
 
   display: grid;
 
   grid-template-columns:
-    9px
+    8px
     minmax(0, 1fr)
     auto;
 
@@ -1052,7 +1176,7 @@ body,
 
   gap: 7px;
 
-  padding: 5px 0;
+  padding: 4px 0;
 
   border-bottom: 1px solid #f0f2f5;
 }
@@ -1065,12 +1189,15 @@ body,
   min-width: 0;
 
   overflow: hidden;
+
   text-overflow: ellipsis;
+
   white-space: nowrap;
 
   color: #64748b;
 
   font-size: 9px;
+
   font-weight: 600;
 }
 
@@ -1078,6 +1205,7 @@ body,
   color: #334155;
 
   font-size: 9px;
+
   font-weight: 800;
 }
 
@@ -1094,9 +1222,9 @@ body,
 
 .bar-chart-wrapper {
   width: 100%;
-  height: 285px;
+  height: 270px;
 
-  padding: 20px;
+  padding: 18px;
 
   position: relative;
 }
@@ -1124,26 +1252,27 @@ body,
 
 .activity-list {
   width: 100%;
-  padding: 2px 20px 12px;
+
+  padding: 2px 18px 10px;
 }
 
 .activity-item {
   min-width: 0;
 
-  min-height: 48px;
+  min-height: 46px;
 
   display: grid;
 
   grid-template-columns:
-    33px
+    31px
     minmax(0, 1fr)
-    minmax(80px, auto);
+    minmax(75px, auto);
 
   align-items: center;
 
-  gap: 10px;
+  gap: 9px;
 
-  padding: 8px 0;
+  padding: 7px 0;
 
   border-bottom: 1px solid #eef1f5;
 }
@@ -1153,8 +1282,8 @@ body,
 }
 
 .activity-icon {
-  width: 30px;
-  height: 30px;
+  width: 29px;
+  height: 29px;
 
   display: flex;
   align-items: center;
@@ -1182,7 +1311,8 @@ body,
 
   color: #334155;
 
-  font-size: 10px;
+  font-size: 9px;
+
   font-weight: 800;
 }
 
@@ -1190,24 +1320,27 @@ body,
   min-width: 0;
 
   overflow: hidden;
+
   text-overflow: ellipsis;
+
   white-space: nowrap;
 
   color: #7c8798;
 
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .activity-time {
   color: #a0a8b6;
 
-  font-size: 9px;
+  font-size: 8px;
 
   text-align: right;
 
   white-space: nowrap;
 
   overflow: hidden;
+
   text-overflow: ellipsis;
 }
 
@@ -1227,7 +1360,8 @@ body,
 
 .visits-card {
   width: 100%;
-  margin-bottom: 18px;
+
+  margin-bottom: 16px;
 }
 
 .visit-count {
@@ -1236,9 +1370,11 @@ body,
   border-radius: 20px;
 
   background: #fff0f3;
+
   color: #b10432;
 
   font-size: 9px;
+
   font-weight: 800;
 
   white-space: nowrap;
@@ -1246,6 +1382,7 @@ body,
 
 .visits-table-wrapper {
   width: 100%;
+
   overflow: hidden;
 }
 
@@ -1257,8 +1394,12 @@ body,
   table-layout: fixed;
 }
 
+/* =========================================================
+   VISITS COLUMN WIDTHS
+========================================================= */
+
 .visits-table th:nth-child(1) {
-  width: 7%;
+  width: 6%;
 }
 
 .visits-table th:nth-child(2) {
@@ -1274,15 +1415,15 @@ body,
 }
 
 .visits-table th:nth-child(5) {
-  width: 15%;
+  width: 14%;
 }
 
 .visits-table th:nth-child(6) {
-  width: 17%;
+  width: 18%;
 }
 
 .visits-table th:nth-child(7) {
-  width: 11%;
+  width: 12%;
 }
 
 .visits-table thead {
@@ -1290,32 +1431,35 @@ body,
 }
 
 .visits-table th {
-  height: 38px;
+  height: 36px;
 
-  padding: 7px 8px;
+  padding: 6px 6px;
 
   border-bottom: 1px solid #e8ebf0;
 
   color: #697586;
 
-  font-size: 9px;
+  font-size: 8px;
+
   font-weight: 800;
 
   text-align: left;
 
   white-space: nowrap;
+
+  overflow: hidden;
 }
 
 .visits-table td {
-  height: 44px;
+  height: 42px;
 
-  padding: 7px 8px;
+  padding: 6px 6px;
 
   border-bottom: 1px solid #eef1f5;
 
   color: #526072;
 
-  font-size: 9px;
+  font-size: 8px;
 
   white-space: nowrap;
 
@@ -1326,6 +1470,7 @@ body,
 
 .visits-table td strong {
   color: #334155;
+
   font-weight: 750;
 }
 
@@ -1346,12 +1491,15 @@ body,
   border-radius: 20px;
 
   background: #eef7ff;
+
   color: #3479bd;
 
   font-size: 8px;
+
   font-weight: 800;
 
   overflow: hidden;
+
   text-overflow: ellipsis;
 }
 
@@ -1367,7 +1515,7 @@ body,
   grid-template-columns:
     repeat(4, minmax(0, 1fr));
 
-  gap: 15px;
+  gap: 13px;
 
   margin-bottom: 20px;
 }
@@ -1375,29 +1523,29 @@ body,
 .mini-stat {
   min-width: 0;
 
-  min-height: 78px;
+  min-height: 74px;
 
-  padding: 14px;
+  padding: 13px;
 
   display: flex;
   align-items: center;
 
-  gap: 11px;
+  gap: 10px;
 
   background: #ffffff;
 
   border: 1px solid #e9edf3;
-  border-radius: 13px;
+  border-radius: 12px;
 
   box-shadow:
     0 4px 15px rgba(15, 23, 42, 0.035);
 }
 
 .mini-stat-icon {
-  width: 34px;
-  height: 34px;
+  width: 33px;
+  height: 33px;
 
-  flex: 0 0 34px;
+  flex: 0 0 33px;
 
   display: flex;
   align-items: center;
@@ -1406,6 +1554,7 @@ body,
   border-radius: 9px;
 
   background: #f6edf1;
+
   color: #b10432;
 }
 
@@ -1415,6 +1564,7 @@ body,
   color: #94a0b0;
 
   font-size: 9px;
+
   font-weight: 600;
 }
 
@@ -1425,7 +1575,8 @@ body,
 
   color: #1e293b;
 
-  font-size: 19px;
+  font-size: 18px;
+
   line-height: 1;
 
   font-weight: 800;
@@ -1445,6 +1596,7 @@ body,
 
 .dashboard-container::-webkit-scrollbar-thumb {
   background: #cfd4dc;
+
   border-radius: 10px;
 }
 
@@ -1459,44 +1611,70 @@ body,
 @media (max-width: 1300px) {
 
   .dashboard-container {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: 15px;
+    padding-right: 15px;
   }
 
   .kpi-grid {
-    gap: 12px;
+    gap: 11px;
   }
 
   .kpi-card {
-    padding: 15px;
+    padding: 14px;
   }
 
   .kpi-value {
-    font-size: 25px;
+    font-size: 24px;
   }
 
   .dashboard-two-column {
     grid-template-columns:
-      minmax(0, 1.6fr)
-      minmax(275px, 0.8fr) !important;
+      minmax(0, 1.65fr)
+      minmax(260px, 0.8fr) !important;
 
-    gap: 14px;
+    gap: 13px;
   }
 
-  .performance-table th,
+  /* Compact 8-column executive table */
+  .performance-table th {
+    font-size: 7.5px;
+  }
+
   .performance-table td {
-    padding-left: 4px;
-    padding-right: 4px;
+    font-size: 8.5px;
+
+    padding-left: 2px;
+    padding-right: 2px;
   }
 
   .performance-table th:first-child,
   .performance-table td:first-child {
-    padding-left: 10px;
+    padding-left: 9px;
+  }
+
+  .executive-avatar {
+    width: 23px;
+    height: 23px;
+
+    flex-basis: 23px;
+  }
+
+  .executive-name {
+    font-size: 8.5px;
+  }
+
+  .conversion-value,
+  .conversion-zero {
+    min-width: 40px;
+
+    padding: 3px 4px;
+
+    font-size: 7.5px;
   }
 }
 
 /* =========================================================
-   SMALL LAPTOP / TABLET
+   1100
 ========================================================= */
 
 @media (max-width: 1100px) {
@@ -1527,8 +1705,7 @@ body,
   }
 
   .analytics-grid {
-    grid-template-columns:
-      1fr;
+    grid-template-columns: 1fr;
   }
 
   .activity-card {
@@ -1550,6 +1727,7 @@ body,
   .dashboard-container.sidebar-open,
   .dashboard-container.sidebar-close {
     margin-left: 0;
+
     width: 100%;
   }
 
@@ -1563,6 +1741,7 @@ body,
 
   .dashboard-header {
     flex-direction: column;
+
     align-items: stretch;
   }
 
@@ -1570,16 +1749,23 @@ body,
     justify-content: flex-end;
   }
 
+  /*
+     Desktop no-scroll.
+     Tablet ला table readable ठेवण्यासाठी controlled scroll.
+  */
+
   .performance-table-wrapper {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .performance-table {
-    min-width: 720px;
+    min-width: 760px;
   }
 
   .visits-table-wrapper {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .visits-table {
@@ -1616,7 +1802,9 @@ body,
 
   .dashboard-header-right {
     width: 100%;
+
     justify-content: flex-end;
+
     flex-wrap: wrap;
   }
 
@@ -1664,10 +1852,12 @@ body,
 
   .performance-table-wrapper {
     overflow-x: auto;
+
+    -webkit-overflow-scrolling: touch;
   }
 
   .performance-table {
-    min-width: 720px;
+    min-width: 760px;
   }
 
   .leader-item {
@@ -1707,6 +1897,7 @@ body,
 
   .bar-chart-wrapper {
     height: 260px;
+
     padding: 15px;
   }
 
@@ -1720,6 +1911,7 @@ body,
 
   .activity-time {
     grid-column: 2;
+
     text-align: left;
   }
 
