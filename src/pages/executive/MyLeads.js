@@ -15,8 +15,36 @@ import {
 } from "react-icons/fa";
 import "../../styles/myleads.css";
 const API =
+
   "https://calling-crm-backend-7w52.onrender.com/api";
 
+  /* ================= WHATSAPP MESSAGE ================= */
+
+const WHATSAPP_MESSAGE = `Hello,
+
+Greetings from Zaminwale Pvt. Ltd.!
+
+Thank you for your interest in our project.
+
+We are happy to assist you with all the details regarding the project. Please feel free to contact us if you have any questions or would like to schedule a site visit.
+
+Best Regards,
+Team Zaminwale`;
+
+
+/* ================= WHATSAPP NUMBER ================= */
+
+const getWhatsAppNumber = (phone) => {
+  let number = String(phone || "").replace(/\D/g, "");
+
+  if (number.length === 10) {
+    number = "91" + number;
+  } else if (number.length === 11 && number.startsWith("0")) {
+    number = "91" + number.slice(1);
+  }
+
+  return number;
+};
 export default function MyLeads() {
 
   const [isOpen, setIsOpen] =
@@ -1799,23 +1827,17 @@ setSelectedCities([]);
 
 
 
+{/* WHATSAPP ICON */}
 
-  {/* WHATSAPP ICON */}
-
-  <a
-    href={`https://wa.me/91${String(
-      lead.phone
-    ).replace(/\D/g, "")}`}
-
-    target="_blank"
-    rel="noreferrer"
-
-    className="whatsapp-btn icon-btn"
-    title="WhatsApp"
-  >
-    <FaWhatsapp />
-  </a>
-
+<a
+  href={`https://wa.me/${getWhatsAppNumber(lead.phone)}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+  target="_blank"
+  rel="noreferrer"
+  className="whatsapp-btn icon-btn"
+  title="WhatsApp"
+>
+  <FaWhatsapp />
+</a>
   {/* EDIT ICON */}
 
   <button
@@ -2608,6 +2630,7 @@ Save Booking
 </div>
 
 )}
+
 
 {/* ================= CALL POPUP ================= */}
 
