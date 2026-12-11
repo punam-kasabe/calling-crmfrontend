@@ -195,7 +195,7 @@ export default function CreateVisit() {
     label: user.name || user.email,
     value: user.email
   }));
-  
+
   const siteVisitOptions = siteVisitExecutives.map((user) => ({
     label: user.name,
     value: user.email
@@ -258,14 +258,13 @@ export default function CreateVisit() {
     setLoading(true);
 
     try {
-      const payload = {
-        ...form,
-
-        site_visit_by: form.site_visit_by,
-
-        visitStatus: "VISIT_DONE",
-        status: "Visit Done"
-      };
+     const payload = {
+  ...form,
+  clientType: form.clientType,
+  site_visit_by: form.site_visit_by,
+  visitStatus: "VISIT_DONE",
+  status: "Visit Done"
+};
 
       await axios.post(
         `${API}/create-visit`,
