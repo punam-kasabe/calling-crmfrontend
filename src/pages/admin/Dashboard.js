@@ -965,153 +965,111 @@ export default function Dashboard() {
 </div>
                 </div>
 
-                {/* TEAM LEADERBOARD */}
+          
+{/* TEAM LEADERBOARD */}
 
-                <div className="modern-card leaderboard-card">
+<div className="modern-card leaderboard-card">
 
-                  <div className="section-header">
+  <div className="section-header">
 
-                    <div className="section-title">
+    <div className="section-title">
 
-                      <span className="section-icon trophy-icon">
-                        <Trophy
-                          size={19}
-                        />
-                      </span>
+      <span className="section-icon trophy-icon">
+        <Trophy size={19} />
+      </span>
 
-                      <div>
+      <div>
+        <h2>Team Leaderboard</h2>
+        <p>Top performing executives by bookings</p>
+      </div>
 
-                        <h2>
-                          Team
-                          Leaderboard
-                        </h2>
+    </div>
 
-                        <p>
-                          Top performing
-                          executives
-                        </p>
+  </div>
 
-                      </div>
+  <div className="leaderboard-list">
 
-                    </div>
+    {(() => {
 
-                  </div>
+      const bookingLeaderboard = [
+        ...(dashboard.bookingPerformance || [])
+      ]
+        .map((item) => ({
+          ...item,
+          count: Number(item.count || 0)
+        }))
+        .filter((item) => item.name && item.count > 0)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
 
-                  <div className="leaderboard-list">
+      const topCount =
+        bookingLeaderboard[0]?.count || 0;
 
-                    {dashboard
-                      .leaderboard
-                      ?.length >
-                    0 ? (
+      return bookingLeaderboard.length > 0 ? (
 
-                      dashboard.leaderboard
-                        .slice(
-                          0,
-                          5
-                        )
-                        .map(
-                          (
-                            l,
-                            index
-                          ) => {
+        bookingLeaderboard.map((l, index) => {
 
-                            const topCount =
-                              Number(
-                                dashboard
-                                  .leaderboard?.[0]
-                                  ?.count ||
-                                  0
-                              );
+          const progress = topCount
+            ? (l.count / topCount) * 100
+            : 0;
 
-                            const currentCount =
-                              Number(
-                                l.count ||
-                                  0
-                              );
+          return (
 
-                            const progress =
-                              topCount
-                                ? Math.min(
-                                    100,
-                                    (currentCount /
-                                      topCount) *
-                                      100
-                                  )
-                                : 0;
+            <div
+              className={`leader-item ${
+                index === 0 ? "leader-first" : ""
+              }`}
+              key={l._id || l.email || l.name || index}
+            >
 
-                            return (
-                              <div
-                                className={`leader-item ${
-                                  index ===
-                                  0
-                                    ? "leader-first"
-                                    : ""
-                                }`}
-                                key={
-                                  l._id ||
-                                  l.email ||
-                                  index
-                                }
-                              >
+              <div className="rank">
+                {index + 1}
+              </div>
 
-                                <div className="rank">
-                                  {index + 1}
-                                </div>
+              <div className="leader-avatar">
+                {getName(l.name)
+                  .charAt(0)
+                  .toUpperCase()}
+              </div>
 
-                                <div className="leader-avatar">
+              <div className="leader-name">
+                {getName(l.name)}
+              </div>
 
-                                  {getName(
-                                    l.name
-                                  )
-                                    .charAt(
-                                      0
-                                    )
-                                    .toUpperCase()}
+              <div className="leader-progress">
 
-                                </div>
-
-                                <div className="leader-name">
-                                  {getName(
-                                    l.name
-                                  )}
-                                </div>
-
-                                <div className="leader-progress">
-
-                                  <div
-                                    className="leader-progress-fill"
-                                    style={{
-                                      width: `${progress}%`,
-                                    }}
-                                  />
-
-                                </div>
-
-                                <strong>
-                                  {formatNumber(
-                                    l.count
-                                  )}
-                                </strong>
-
-                              </div>
-                            );
-                          }
-                        )
-
-                    ) : (
-
-                      <div className="empty-leaderboard">
-                        No Leaderboard
-                        Data
-                      </div>
-
-                    )}
-
-                  </div>
-
-                </div>
+                <div
+                  className="leader-progress-fill"
+                  style={{
+                    width: `${progress}%`
+                  }}
+                />
 
               </div>
+
+              <strong>
+                {formatNumber(l.count)}
+              </strong>
+
+            </div>
+
+          );
+
+        })
+
+      ) : (
+
+        <div className="empty-leaderboard">
+          No Booking Data
+        </div>
+
+      );
+
+    })()}
+
+  </div>
+
+</div>
 
               {/* =================================================
                   ANALYTICS GRID
