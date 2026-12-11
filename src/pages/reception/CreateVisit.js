@@ -189,13 +189,13 @@ export default function CreateVisit() {
     value: user.email
   }));
 
-  const closingOptions = users
-    .filter((user) => user.role === "executive")
-    .map((user) => ({
-      label: user.name || user.email,
-      value: user.email
-    }));
-
+ const closingOptions = users
+  .filter((user) => user.email)
+  .map((user) => ({
+    label: user.name || user.email,
+    value: user.email
+  }));
+  
   const siteVisitOptions = siteVisitExecutives.map((user) => ({
     label: user.name,
     value: user.email
