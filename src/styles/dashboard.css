@@ -1931,3 +1931,35 @@ body,
   }
 }
 
+/* EXECUTIVE PERFORMANCE TABLE - BIG FONT */
+
+.performance-table th {
+  font-size: 14px !important;
+  font-weight: 700;
+  padding: 16px 12px !important;
+}
+
+.performance-table td {
+  font-size: 15px !important;
+  padding: 17px 12px !important;
+}
+
+.performance-table .executive-name {
+  font-size: 15px !important;
+  font-weight: 700;
+}
+
+.performance-table .executive-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+.performance-table .booked-value,
+.performance-table .pending-value,
+.performance-table .normal-value,
+.performance-table .conversion-value,
+.performance-table .conversion-zero {
+  font-size: 14px !important;
+  font-weight: 700;
+}
