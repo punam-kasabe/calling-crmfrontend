@@ -1,338 +1,341 @@
-/* ===========================
-   PAGE
-=========================== */
 
-.create-visit-page{
-    width:100%;
-    display:flex;
-    justify-content:center;
-    padding:25px;
-    background:#f4f7fb;
+/* =========================================================
+   CREATE VISIT PAGE
+========================================================= */
+
+.create-visit-page {
+  width: 100%;
+  min-height: calc(100vh - 60px);
+  padding: 30px;
+  background: #f5f6fa;
+  box-sizing: border-box;
 }
 
-.create-visit-card{
-    width:100%;
-    max-width:1200px;
-    background:#fff;
-    border-radius:12px;
-    padding:30px;
-    box-shadow:0 8px 20px rgba(0,0,0,.08);
+.create-visit-card {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.07);
+  box-sizing: border-box;
 }
 
-/* ===========================
+/* =========================================================
    HEADER
-=========================== */
+========================================================= */
 
-.visit-header{
-    text-align:center;
-    margin-bottom:30px;
+.visit-header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eeeeee;
 }
 
-.visit-header h1{
-    font-size:30px;
-    color:#0d6efd;
-    margin-bottom:5px;
-    font-weight:700;
+.visit-header h1 {
+  margin: 0 0 7px;
+  color: #540f0e;
+  font-size: 27px;
+  font-weight: 700;
 }
 
-.visit-header p{
-    color:#666;
-    font-size:15px;
+.visit-header p {
+  margin: 0;
+  color: #777777;
+  font-size: 14px;
 }
 
-/* ===========================
+/* =========================================================
    FORM
-=========================== */
+========================================================= */
 
-.create-visit-form{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:18px;
+.create-visit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 25px;
+  align-items: start;
 }
 
-.form-group{
-    display:flex;
-    flex-direction:column;
+.form-section-title {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 12px 15px;
+  color: #540f0e;
+  background: #fff3f5;
+  border-left: 4px solid #b10432;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 700;
 }
 
-.form-group label{
-    font-size:14px;
-    font-weight:600;
-    margin-bottom:6px;
-    color:#333;
+.form-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 8px;
+}
+
+.form-group label {
+  color: #333333;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .form-group input,
 .form-group select,
-.form-group textarea{
-
-    width:100%;
-    padding:11px 14px;
-    border:1px solid #d6d6d6;
-    border-radius:8px;
-    outline:none;
-    transition:.3s;
-    font-size:14px;
-    background:#fff;
-
+.form-group textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  color: #333333;
+  background: #ffffff;
+  border: 1px solid #d9dce3;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.form-group textarea{
-    min-height:110px;
-    resize:vertical;
+.form-group textarea {
+  min-height: 110px;
+  resize: vertical;
 }
 
 .form-group input:focus,
 .form-group select:focus,
-.form-group textarea:focus{
-
-    border-color:#0d6efd;
-    box-shadow:0 0 0 3px rgba(13,110,253,.15);
-
+.form-group textarea:focus {
+  border-color: #b10432;
+  box-shadow: 0 0 0 3px rgba(177, 4, 50, 0.09);
 }
 
-/* ===========================
-SECTION TITLE
-=========================== */
-
-.form-section-title{
-
-    grid-column:1/-1;
-
-    background:#0d6efd;
-    color:#fff;
-    padding:10px 15px;
-    border-radius:8px;
-    font-size:16px;
-    font-weight:600;
-    margin-top:10px;
-
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #a1a1a1;
 }
 
-/* ===========================
-BUTTON
-=========================== */
+/* =========================================================
+   MULTI SELECT
+========================================================= */
 
-.save-btn{
-
-    grid-column:1/-1;
-
-    padding:14px;
-    background:#0d6efd;
-    color:#fff;
-    border:none;
-    border-radius:8px;
-    font-size:16px;
-    font-weight:600;
-    cursor:pointer;
-    transition:.3s;
-
+.visit-multiselect {
+  position: relative;
+  width: 100%;
 }
 
-.save-btn:hover{
-
-    background:#0b5ed7;
-
+.visit-multiselect-trigger {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  color: #444444;
+  background: #ffffff;
+  border: 1px solid #d9dce3;
+  border-radius: 7px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.save-btn:disabled{
-
-    opacity:.7;
-    cursor:not-allowed;
-
+.visit-multiselect-trigger:hover,
+.visit-multiselect-trigger:focus {
+  border-color: #b10432;
+  outline: none;
 }
 
-/* ===========================
-MULTI SELECT
-=========================== */
-
-.multi-select{
-
-    position:relative;
-    width:100%;
-
+.visit-multiselect-trigger span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.select-box{
-
-    width:100%;
-    min-height:46px;
-
-    border:1px solid #d6d6d6;
-    border-radius:8px;
-
-    padding:11px 14px;
-
-    display:flex;
-    align-items:center;
-
-    cursor:pointer;
-
-    background:#fff;
-
-    transition:.3s;
-
-    overflow:hidden;
-
+.visit-multiselect-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.13);
+  box-sizing: border-box;
 }
 
-.select-box:hover{
-
-    border-color:#0d6efd;
-
+.visit-checkbox-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  color: #333333;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
 }
 
-.dropdown-list{
-
-    position:absolute;
-
-    top:105%;
-    left:0;
-
-    width:100%;
-
-    max-height:260px;
-
-    overflow-y:auto;
-
-    background:#fff;
-
-    border:1px solid #ddd;
-
-    border-radius:8px;
-
-    box-shadow:0 6px 18px rgba(0,0,0,.15);
-
-    z-index:999;
-
+.visit-checkbox-option:hover {
+  background: #fff2f5;
 }
 
-.dropdown-item{
-
-    display:flex;
-    align-items:center;
-
-    gap:10px;
-
-    padding:10px 15px;
-
-    cursor:pointer;
-
-    transition:.2s;
-
-    font-size:14px;
-
+.visit-checkbox-option input {
+  width: 16px;
+  min-height: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #b10432;
+  cursor: pointer;
 }
 
-.dropdown-item:hover{
-
-    background:#f1f7ff;
-
+.visit-checkbox-option span {
+  flex: 1;
 }
 
-.dropdown-item input{
-
-    width:16px;
-    height:16px;
-
+.visit-selected-count {
+  margin-top: 6px;
+  color: #b10432;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-/* ===========================
-SCROLLBAR
-=========================== */
-
-.dropdown-list::-webkit-scrollbar{
-
-    width:6px;
-
+.visit-no-users {
+  margin: 0;
+  padding: 12px;
+  color: #888888;
+  text-align: center;
+  font-size: 13px;
 }
 
-.dropdown-list::-webkit-scrollbar-thumb{
+/* =========================================================
+   REMARK AND REGARDING
+========================================================= */
 
-    background:#0d6efd;
-    border-radius:20px;
-
-}
-/* ===========================
-LAYOUT
-=========================== */
-
-.layout{
-    display:flex;
+.create-visit-form .form-group:has(textarea),
+.create-visit-form .form-group:has(textarea) + .form-group {
+  grid-column: 1 / -1;
 }
 
-.main-content{
-    width:100%;
-    margin-top:70px;
-    padding:20px;
-    transition:all .3s ease;
-    box-sizing:border-box;
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.visit-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid #eeeeee;
 }
 
-.main-content.expanded{
-    margin-left:240px;
-    width:calc(100% - 240px);
+.visit-reset-btn,
+.create-visit-form .save-btn {
+  min-width: 125px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s ease;
 }
 
-.main-content.collapsed{
-    margin-left:70px;
-    width:calc(100% - 70px);
+.visit-reset-btn {
+  color: #555555;
+  background: #eeeeee;
 }
 
-/* ===========================
-RESPONSIVE
-=========================== */
-
-@media(max-width:992px){
-
-.create-visit-form{
-
-grid-template-columns:1fr;
-
+.visit-reset-btn:hover {
+  background: #dddddd;
 }
 
+.create-visit-form .save-btn {
+  color: #ffffff;
+  background: #b10432;
 }
 
-@media(max-width:768px){
-
-.create-visit-card{
-
-padding:18px;
-
+.create-visit-form .save-btn:hover {
+  background: #8f0029;
 }
 
-.visit-header h1{
-
-font-size:24px;
-
+.visit-reset-btn:disabled,
+.create-visit-form .save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
-.form-section-title{
+/* =========================================================
+   RESPONSIVE
+========================================================= */
 
-font-size:15px;
+@media (max-width: 768px) {
+  .create-visit-page {
+    padding: 18px 12px;
+  }
 
+  .create-visit-card {
+    padding: 20px 15px;
+  }
+
+  .visit-header h1 {
+    font-size: 23px;
+  }
+
+  .create-visit-form {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .form-section-title,
+  .visit-form-actions,
+  .create-visit-form .form-group:has(textarea),
+  .create-visit-form .form-group:has(textarea) + .form-group {
+    grid-column: 1;
+  }
+
+  .visit-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .visit-reset-btn,
+  .create-visit-form .save-btn {
+    width: 100%;
+  }
 }
 
-.save-btn{
+@media (max-width: 480px) {
+  .create-visit-page {
+    padding: 12px 8px;
+  }
 
-font-size:15px;
+  .create-visit-card {
+    padding: 17px 12px;
+    border-radius: 9px;
+  }
 
-}
+  .visit-header h1 {
+    font-size: 21px;
+  }
 
-}
-
-@media(max-width:500px){
-
-.main-content{
-
-padding:10px;
-
-}
-
-.create-visit-card{
-
-padding:15px;
-
-}
-
+  .form-group input,
+  .form-group select,
+  .form-group textarea,
+  .visit-multiselect-trigger {
+    font-size: 13px;
+  }
 }

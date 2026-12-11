@@ -1,167 +1,275 @@
-// FILE: src/pages/reception/CreateVisit.jsx
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-
 import Sidebar from "../../components/Sidebar";
 import "../../styles/createvisit.css";
 
-export default function CreateVisit() {
+const API = "https://calling-crm-backend-7w52.onrender.com/api";
 
+const executivesList = [
+  "Vrushali",
+  "Manisha",
+  "Jyoti",
+  "Nirali",
+  "Shirisha",
+  "Rakhi",
+  "Harsh",
+  "Patham",
+  "Siddhesh",
+  "Yash",
+  "Chaitanya",
+  "Avdhut"
+];
+
+const siteVisitExecutives = [
+  { name: "Harsh", email: "harsh@zaminwale.com" },
+  { name: "Siddhesh", email: "siddhesh@zaminwale.com" },
+  { name: "Chaitanya", email: "chaitanya@zaminwale.com" },
+  { name: "Yash", email: "yash@zaminwale.com" },
+  { name: "Sushant", email: "sushant@zaminwale.com" },
+  { name: "Omi", email: "omi@zaminwale.com" }
+];
+
+// =========================================================
+// REUSABLE MULTI SELECT
+// =========================================================
+
+function MultiSelect({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder = "Select Users"
+}) {
+  const [open, setOpen] = useState(false);
+
+  const selectedNames = options
+    .filter((item) => value.includes(item.value))
+    .map((item) => item.label);
+
+  const toggleValue = (selectedValue) => {
+    if (value.includes(selectedValue)) {
+      onChange(
+        value.filter((item) => item !== selectedValue)
+      );
+    } else {
+      onChange([...value, selectedValue]);
+    }
+  };
+
+  return (
+    <div className="form-group">
+      <label>{label}</label>
+
+      <div className="visit-multiselect">
+        <button
+          type="button"
+          className="visit-multiselect-trigger"
+          onClick={() => setOpen(!open)}
+        >
+          <span>
+            {selectedNames.length > 0
+              ? selectedNames.join(", ")
+              : placeholder}
+          </span>
+
+          <span>{open ? "▲" : "▼"}</span>
+        </button>
+
+        {open && (
+          <div className="visit-multiselect-options">
+            {options.length > 0 ? (
+              options.map((item) => (
+                <label
+                  key={item.value}
+                  className="visit-checkbox-option"
+                >
+                  <input
+                    type="checkbox"
+                    checked={value.includes(item.value)}
+                    onChange={() => toggleValue(item.value)}
+                  />
+
+                  <span>{item.label}</span>
+                </label>
+              ))
+            ) : (
+              <p className="visit-no-users">
+                No Users Available
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {selectedNames.length > 0 && (
+        <div className="visit-selected-count">
+          {selectedNames.length} selected
+        </div>
+      )}
+    </div>
+  );
+}
+
+// =========================================================
+// CREATE VISIT
+// =========================================================
+
+export default function CreateVisit() {
   const [isOpen, setIsOpen] = useState(true);
   const [loading, setLoading] = useState(false);
-
-  const [managers, setManagers] = useState([]);
   const [users, setUsers] = useState([]);
 
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [showAttendDropdown, setShowAttendDropdown] = useState(false);
-
-  const callingRef = useRef(null);
-  const attendRef = useRef(null);
-
-  // =========================================================
-  // STATIC CALLING EXECUTIVE LIST
-  // =========================================================
-
-  const executivesList = [
-    "Vrushali",
-    "Manisha",
-    "Jyoti",
-    "Nirali",
-    "Shirisha",
-    "Rakhi",
-    "Harsh",
-    "Patham",
-    "Siddhesh",
-    "Yash",
-    "Chaitanya",
-    "Avdhut"
-  ];
-const siteVisitExecutives = [
-  {
-    name: "Harsh",
-    email: "harsh@zaminwale.com"
-  },
-  {
-    name: "Siddhesh",
-    email: "siddhesh@zaminwale.com"
-  },
-  {
-    name: "Chaitanya",
-    email: "chaitanya@zaminwale.com"
-  },
-  {
-    name: "Yash",
-    email: "yash@zaminwale.com"
-  },
-  {
-    name: "Sushant",
-    email: "sushant@zaminwale.com"
-  },
-  {
-    name: "Omi",
-    email: "omi@zaminwale.com"
-  }
-];
-  // =========================================================
-  // FORM
-  // =========================================================
-
   const [form, setForm] = useState({
-
+    visitDate: "",
     clientName: "",
     mobile: "",
+    clientType: "New",
     project: "",
-    visitDate: "",
-
-    attendedManager: "",
-
-    visitStatus: "IN_OFFICE",
-    bookingStatus: "PENDING",
 
     calling_by: [],
     attended_by: [],
-
-    // NEW
-    site_visit_by: "",
-    closing_by: "",
+    site_visit_by: [],
+    closing_by: [],
 
     remark: "",
-
-    status: "New",
-    clientType: "New",
-    department: "",
-    source: "",
-    assigned_to: ""
-
+    regarding: ""
   });
-
-  // =========================================================
-  // INITIAL FETCH
-  // =========================================================
-
-  useEffect(() => {
-
-    fetchManagers();
-    fetchUsers();
-
-  }, []);
-
-  // =========================================================
-  // CLOSE DROPDOWNS WHEN CLICK OUTSIDE
-  // =========================================================
-
-  useEffect(() => {
-
-    const handleClickOutside = (event) => {
-
-      if (
-        callingRef.current &&
-        !callingRef.current.contains(event.target)
-      ) {
-
-        setShowDropdown(false);
-
-      }
-
-      if (
-        attendRef.current &&
-        !attendRef.current.contains(event.target)
-      ) {
-
-        setShowAttendDropdown(false);
-
-      }
-
-    };
-
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside
-    );
-
-    return () => {
-
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside
-      );
-
-    };
-
-  }, []);
 
   // =========================================================
   // FETCH USERS
   // =========================================================
 
-  const fetchUsers = async () => {
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const res = await axios.get(
+          `${API}/all-users`,
+          {
+            headers: {
+              Authorization:
+                `Bearer ${localStorage.getItem("token")}`
+            }
+          }
+        );
+
+        setUsers(
+          Array.isArray(res.data) ? res.data : []
+        );
+      } catch (err) {
+        console.error("Users Fetch Error:", err);
+      }
+    };
+
+    fetchUsers();
+  }, []);
+
+  // =========================================================
+  // INPUT CHANGE
+  // =========================================================
+
+  const handleChange = (e) => {
+    setForm((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
+
+  // =========================================================
+  // USER OPTIONS
+  // =========================================================
+
+  const callingOptions = executivesList.map((name) => ({
+    label: name,
+    value: name
+  }));
+
+  const attendingOptions = users.map((user) => ({
+    label: user.name || user.email,
+    value: user.email
+  }));
+
+  const closingOptions = users
+    .filter((user) => user.role === "executive")
+    .map((user) => ({
+      label: user.name || user.email,
+      value: user.email
+    }));
+
+  const siteVisitOptions = siteVisitExecutives.map((user) => ({
+    label: user.name,
+    value: user.email
+  }));
+
+  // =========================================================
+  // RESET FORM
+  // =========================================================
+
+  const resetForm = () => {
+    setForm({
+      visitDate: "",
+      clientName: "",
+      mobile: "",
+      clientType: "New",
+      project: "",
+
+      calling_by: [],
+      attended_by: [],
+      site_visit_by: [],
+      closing_by: [],
+
+      remark: "",
+      regarding: ""
+    });
+  };
+
+  // =========================================================
+  // SUBMIT
+  // =========================================================
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!form.clientName.trim()) {
+      alert("Please enter Client Name");
+      return;
+    }
+
+    if (!/^[0-9]{10}$/.test(form.mobile)) {
+      alert("Please enter valid 10 digit Mobile Number");
+      return;
+    }
+
+    if (!form.visitDate) {
+      alert("Please select Visit Date");
+      return;
+    }
+
+    if (!form.project) {
+      alert("Please select Interested Project");
+      return;
+    }
+
+    if (form.site_visit_by.length === 0) {
+      alert("Please select Site Visit By Executive");
+      return;
+    }
+
+    setLoading(true);
 
     try {
+      const payload = {
+        ...form,
 
-      const res = await axios.get(
-        "https://calling-crm-backend-7w52.onrender.com/api/all-users",
+        site_visit_by: form.site_visit_by,
+
+        visitStatus: "VISIT_DONE",
+        status: "Visit Done"
+      };
+
+      await axios.post(
+        `${API}/create-visit`,
+        payload,
         {
           headers: {
             Authorization:
@@ -170,227 +278,21 @@ const siteVisitExecutives = [
         }
       );
 
-      setUsers(res.data || []);
-
+      alert("Visit Created Successfully!");
+      resetForm();
     } catch (err) {
-
-      console.log(err);
-
-    }
-
-  };
-
-  // =========================================================
-  // FETCH MANAGERS
-  // =========================================================
-
-  const fetchManagers = async () => {
-
-    try {
-
-      const res = await axios.get(
-        "https://calling-crm-backend-7w52.onrender.com/api/managers"
-      );
-
-      setManagers(res.data || []);
-
-    } catch (err) {
-
-      console.log(err);
-
-    }
-
-  };
-
-  // =========================================================
-  // NORMAL INPUT CHANGE
-  // =========================================================
-
-  const handleChange = (e) => {
-
-    setForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }));
-
-  };
-
-  // =========================================================
-  // CALLING BY MULTI SELECT
-  // =========================================================
-
-  const handleCheckboxChange = (name) => {
-
-    setForm((prev) => {
-
-      const exists =
-        prev.calling_by.includes(name);
-
-      if (exists) {
-
-        return {
-          ...prev,
-
-          calling_by:
-            prev.calling_by.filter(
-              (x) => x !== name
-            )
-
-        };
-
-      }
-
-      return {
-        ...prev,
-
-        calling_by: [
-          ...prev.calling_by,
-          name
-        ]
-
-      };
-
-    });
-
-  };
-
-  // =========================================================
-  // ATTENDED BY MULTI SELECT
-  // =========================================================
-
-  const handleAttendedChange = (user) => {
-
-    setForm((prev) => {
-
-      const email = user.email;
-
-      const exists =
-        prev.attended_by.includes(email);
-
-      if (exists) {
-
-        return {
-
-          ...prev,
-
-          attended_by:
-            prev.attended_by.filter(
-              (x) => x !== email
-            )
-
-        };
-
-      }
-
-      return {
-
-        ...prev,
-
-        attended_by: [
-          ...prev.attended_by,
-          email
-        ]
-
-      };
-
-    });
-
-  };
-
-  // =========================================================
-  // SUBMIT
-  // =========================================================
-
-  const handleSubmit = async (e) => {
-
-    e.preventDefault();
-
-    setLoading(true);
-
-    try {
-
-      // -----------------------------------------------------
-      // FIND SELECTED MANAGER
-      // -----------------------------------------------------
-
-      const selectedManager =
-        managers.find(
-          (m) =>
-            m._id === form.attendedManager
-        );
-
-      // -----------------------------------------------------
-      // CREATE VISIT
-      // -----------------------------------------------------
-
-      await axios.post(
-
-        "https://calling-crm-backend-7w52.onrender.com/api/create-visit",
-
-        {
-
-          ...form,
-
-          assigned_manager:
-            selectedManager?.email || ""
-
-        }
-
+      console.error(
+        "Create Visit Error:",
+        err.response?.data || err
       );
 
       alert(
-        "Visit Created Successfully ✅"
+        err.response?.data?.message ||
+        "Error Creating Visit"
       );
-
-      // -----------------------------------------------------
-      // RESET FORM
-      // -----------------------------------------------------
-
-      setForm({
-
-        clientName: "",
-        mobile: "",
-        project: "",
-        visitDate: "",
-
-        attendedManager: "",
-
-        visitStatus: "IN_OFFICE",
-        bookingStatus: "PENDING",
-
-        calling_by: [],
-        attended_by: [],
-
-        site_visit_by: "",
-        closing_by: "",
-
-        remark: "",
-
-        status: "New",
-        clientType: "New",
-        department: "",
-        source: "",
-        assigned_to: ""
-
-      });
-
-      setShowDropdown(false);
-      setShowAttendDropdown(false);
-
-    } catch (err) {
-
-      console.log(err);
-
-      alert(
-        "Error creating visit ❌"
-      );
-
     } finally {
-
       setLoading(false);
-
     }
-
   };
 
   // =========================================================
@@ -398,873 +300,253 @@ const siteVisitExecutives = [
   // =========================================================
 
   return (
-
     <div className="layout">
-
-      {/* =====================================================
-          SIDEBAR
-      ===================================================== */}
-
       <Sidebar
         isOpen={isOpen}
-        toggleSidebar={() =>
-          setIsOpen(!isOpen)
-        }
+        toggleSidebar={() => setIsOpen((prev) => !prev)}
       />
 
       <div
         className={`main-content ${
-          isOpen
-            ? "expanded"
-            : "collapsed"
+          isOpen ? "expanded" : "collapsed"
         }`}
       >
-
         <div className="create-visit-page">
-
           <div className="create-visit-card">
 
-            {/* =================================================
-                HEADER
-            ================================================= */}
+            {/* HEADER */}
 
             <div className="visit-header">
-
-              <h1>
-                Create Visit
-              </h1>
-
+              <h1>Create Visit</h1>
               <p>
-                Add new client visit details
+                Add client visit and executive details
               </p>
-
             </div>
-
-            {/* =================================================
-                FORM
-            ================================================= */}
 
             <form
               className="create-visit-form"
               onSubmit={handleSubmit}
             >
-
-              {/* =================================================
-                  CLIENT INFORMATION
-              ================================================= */}
-
               <div className="form-section-title">
                 Client Information
-              </div>
-
-              {/* CLIENT NAME */}
-
-              <div className="form-group">
-
-                <label>
-                  Client Name
-                </label>
-
-                <input
-                  type="text"
-                  name="clientName"
-                  value={form.clientName}
-                  onChange={handleChange}
-                />
-
-              </div>
-
-              {/* MOBILE */}
-
-              <div className="form-group">
-
-                <label>
-                  Mobile Number
-                </label>
-
-                <input
-                  type="text"
-                  name="mobile"
-                  value={form.mobile}
-                  onChange={handleChange}
-                />
-
-              </div>
-
-              {/* CLIENT TYPE */}
-
-              <div className="form-group">
-
-                <label>
-                  Client Type
-                </label>
-
-                <select
-                  name="clientType"
-                  value={form.clientType}
-                  onChange={handleChange}
-                >
-
-                  <option value="New">
-                    New Client
-                  </option>
-
-                  <option value="Old">
-                    Old Client
-                  </option>
-
-                </select>
-
-              </div>
-
-              {/* PROJECT */}
-
-              <div className="form-group">
-
-                <label>
-                  Project Name
-                </label>
-
-                <select
-                  name="project"
-                  value={form.project}
-                  onChange={handleChange}
-                >
-
-                  <option value="">
-                    Select Project
-                  </option>
-
-                  <option value="99villa">
-                    99villa
-                  </option>
-
-                  <option value="Karjat">
-                    Karjat
-                  </option>
-
-                  <option value="Alibaug Plot">
-                    Alibaug
-                  </option>
-
-                  <option value="Pen">
-                    Pen
-                  </option>
-
-                  <option value="MahaMumbai">
-                    MahaMumbai
-                  </option>
-                 
-                  <option value="Mumbai 3.0">
-                    Mumbai 3.0
-                  </option>
-
-                </select>
-
               </div>
 
               {/* VISIT DATE */}
 
               <div className="form-group">
-
-                <label>
-                  Visit Date
-                </label>
+                <label>Visit Date</label>
 
                 <input
                   type="date"
                   name="visitDate"
                   value={form.visitDate}
                   onChange={handleChange}
+                  required
                 />
-
               </div>
 
-              {/* DEPARTMENT */}
+              {/* CLIENT NAME */}
 
               <div className="form-group">
+                <label>Client Name</label>
 
-                <label>
-                  Department
-                </label>
-
-                <select
-                  name="department"
-                  value={form.department}
+                <input
+                  type="text"
+                  name="clientName"
+                  placeholder="Enter Client Name"
+                  value={form.clientName}
                   onChange={handleChange}
-                >
-
-                  <option value="">
-                    Select Department
-                  </option>
-
-                  <option value="Sales & Marketing">
-                    Sales & Marketing
-                  </option>
-
-                  <option value="HR/Admin">
-                    HR/Admin
-                  </option>
-
-                  <option value="TeleCaller">
-                    TeleCaller
-                  </option>
-
-                  <option value="Aasma Ma'am">
-                    Aasma Ma'am
-                  </option>
-
-                  <option value="Nilesh Sir">
-                    Nilesh Sir
-                  </option>
-
-                </select>
-
+                  required
+                />
               </div>
 
-              {/* SOURCE */}
+              {/* MOBILE */}
 
               <div className="form-group">
+                <label>Mobile Number</label>
 
-                <label>
-                  Source
-                </label>
+                <input
+                  type="tel"
+                  name="mobile"
+                  placeholder="Enter 10 Digit Mobile Number"
+                  value={form.mobile}
+                  onChange={(e) => {
+                    const value = e.target.value
+                      .replace(/\D/g, "")
+                      .slice(0, 10);
 
-                <select
-                  name="source"
-                  value={form.source}
-                  onChange={handleChange}
-                >
-
-                  <option value="">
-                    Select Source
-                  </option>
-
-                  <option value="Facebook">
-                    Facebook
-                  </option>
-
-                  <option value="Instagram">
-                    Instagram
-                  </option>
-
-                  <option value="Google Ads">
-                    Google Ads
-                  </option>
-
-                  <option value="99acres">
-                    99acres
-                  </option>
-
-                  <option value="MagicBricks">
-                    MagicBricks
-                  </option>
-
-                  <option value="Housing">
-                    Housing
-                  </option>
-
-                  <option value="Website">
-                    Website
-                  </option>
-
-                  <option value="WhatsApp">
-                    WhatsApp
-                  </option>
-
-                  <option value="JustDial">
-                    JustDial
-                  </option>
-
-                  <option value="Reference">
-                    Reference
-                  </option>
-
-                  <option value="Hoarding">
-                    Hoarding
-                  </option>
-
-                  <option value="Newspaper">
-                    Newspaper
-                  </option>
-
-                  <option value="Walk-In">
-                    Walk-In
-                  </option>
-
-                  <option value="Call Center">
-                    Call Center
-                  </option>
-
-                  <option value="Property Expo">
-                    Property Expo
-                  </option>
-
-                  <option value="YouTube">
-                    YouTube
-                  </option>
-
-                </select>
-
+                    setForm((prev) => ({
+                      ...prev,
+                      mobile: value
+                    }));
+                  }}
+                  required
+                />
               </div>
 
-              {/* =================================================
-                  VISIT INFORMATION
-              ================================================= */}
+              {/* CLIENT TYPE */}
+
+              <div className="form-group">
+                <label>Client Type</label>
+
+                <select
+                  name="clientType"
+                  value={form.clientType}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="New">New</option>
+                  <option value="Old">Old</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              {/* INTERESTED PROJECT */}
+
+              <div className="form-group">
+                <label>Interested Project</label>
+
+                <select
+                  name="project"
+                  value={form.project}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Select Project</option>
+                  <option value="99villa">99villa</option>
+                  <option value="Karjat">Karjat</option>
+                  <option value="Alibaug Plot">Alibaug</option>
+                  <option value="Pen">Pen</option>
+                  <option value="MahaMumbai">MahaMumbai</option>
+                  <option value="Mumbai 3.0">Mumbai 3.0</option>
+                </select>
+              </div>
+
+              {/* EXECUTIVE INFORMATION */}
 
               <div className="form-section-title">
-                Visit Information
+                Executive Assignment
               </div>
 
-              {/* VISIT STATUS */}
-
-              <div className="form-group">
-
-                <label>
-                  Visit Status
-                </label>
-
-                <select
-                  name="visitStatus"
-                  value={form.visitStatus}
-                  onChange={handleChange}
-                >
-
-                  <option value="IN_OFFICE">
-                    In Office
-                  </option>
-
-                  <option value="VISIT_PENDING">
-                    Site Visit Pending
-                  </option>
-
-                  <option value="VISIT_DONE">
-                    Site Visit Done
-                  </option>
-
-                  <option value="FOLLOWUP">
-                    Follow Up
-                  </option>
-
-                  <option value="DECISION_PENDING">
-                    Decision Pending
-                  </option>
-
-                  <option value="NEGOTIATION">
-                    Negotiation
-                  </option>
-
-                  <option value="BOOKED">
-                    Booked
-                  </option>
-
-                  <option value="TOKEN_RECEIVED">
-                    Token Received
-                  </option>
-
-                  <option value="LOAN_PROCESS">
-                    Loan Process
-                  </option>
-
-                  <option value="REGISTRATION_PENDING">
-                    Registration Pending
-                  </option>
-
-                  <option value="REGISTERED">
-                    Registered
-                  </option>
-
-                  <option value="NOT_BOOKED">
-                    Not Booked
-                  </option>
-
-                  <option value="CANCELLED">
-                    Cancelled
-                  </option>
-
-                </select>
-
-              </div>
-
-              {/* BOOKING STATUS */}
-
-              <div className="form-group">
-
-                <label>
-                  Booking Status
-                </label>
-
-                <select
-                  name="bookingStatus"
-                  value={form.bookingStatus}
-                  onChange={handleChange}
-                >
-
-                  <option value="PENDING">
-                    Pending
-                  </option>
-
-                  <option value="DECISION_PENDING">
-                    Decision Pending
-                  </option>
-
-                  <option value="NEGOTIATION">
-                    Negotiation
-                  </option>
-
-                  <option value="BOOKED">
-                    Booked
-                  </option>
-
-                  <option value="TOKEN_RECEIVED">
-                    Token Received
-                  </option>
-
-                  <option value="LOAN_PROCESS">
-                    Loan Process
-                  </option>
-
-                  <option value="REGISTRATION_PENDING">
-                    Registration Pending
-                  </option>
-
-                  <option value="REGISTERED">
-                    Registered
-                  </option>
-
-                  <option value="NOT_BOOKED">
-                    Not Booked
-                  </option>
-
-                  <option value="CANCELLED">
-                    Cancelled
-                  </option>
-
-                </select>
-
-              </div>
-
-              {/* =================================================
-                  CALLING BY
-              ================================================= */}
-
-              <div className="form-group">
-
-                <label>
-                  Calling By
-                </label>
-
-                <div
-                  className="multi-select"
-                  ref={callingRef}
-                >
-
-                  <div
-                    className="select-box"
-                    onClick={() => {
-
-                      setShowDropdown(
-                        !showDropdown
-                      );
-
-                      setShowAttendDropdown(
-                        false
-                      );
-
-                    }}
-                  >
-
-                    {form.calling_by.length > 0
-                      ? form.calling_by.join(", ")
-                      : "Select Executives"}
-
-                  </div>
-
-                  {showDropdown && (
-
-                    <div className="dropdown-list">
-
-                      {executivesList.map(
-                        (name) => (
-
-                          <label
-                            key={name}
-                            className="dropdown-item"
-                          >
-
-                            <input
-                              type="checkbox"
-                              checked={form.calling_by.includes(
-                                name
-                              )}
-                              onChange={() =>
-                                handleCheckboxChange(
-                                  name
-                                )
-                              }
-                            />
-
-                            {name}
-
-                          </label>
-
-                        )
-                      )}
-
-                    </div>
-
-                  )}
-
-                </div>
-
-              </div>
-
-              {/* =================================================
-                  ASSIGN TO
-              ================================================= */}
-
-              <div className="form-group">
-
-                <label>
-                  Assign To
-                </label>
-
-                <select
-                  name="assigned_to"
-                  value={form.assigned_to}
-                  onChange={handleChange}
-                >
-
-                  <option value="">
-                    Select Executive
-                  </option>
-
-                  {users
-                    .filter(
-                      (u) =>
-                        u.role ===
-                        "executive"
-                    )
-                    .map((u) => (
-
-                      <option
-                        key={u._id}
-                        value={u.email}
-                      >
-                        {u.name}
-                      </option>
-
-                    ))}
-
-                </select>
-
-              </div>
-
-              {/* =================================================
-                  LEAD STATUS
-              ================================================= */}
-
-              <div className="form-group">
-
-                <label>
-                  Lead Status
-                </label>
-
-                <select
-                  name="status"
-                  value={form.status}
-                  onChange={handleChange}
-                >
-
-                  <option value="New">
-                    New
-                  </option>
-
-                  <option value="Fresh">
-                    Fresh
-                  </option>
-
-                  <option value="Interested">
-                    Interested
-                  </option>
-
-                  <option value="Followup">
-                    Followup
-                  </option>
-
-                  <option value="Not Interested">
-                    Not Interested
-                  </option>
-
-                  <option value="Visit Done">
-                    Visit Done
-                  </option>
-
-                  <option value="Booked">
-                    Booked
-                  </option>
-
-                </select>
-
-              </div>
-
-              {/* =================================================
-                  ATTENDED BY
-              ================================================= */}
-
-              <div className="form-group">
-
-                <label>
-                  Attended By
-                </label>
-
-                <div
-                  className="multi-select"
-                  ref={attendRef}
-                >
-
-                  <div
-                    className="select-box"
-                    onClick={() => {
-
-                      setShowAttendDropdown(
-                        !showAttendDropdown
-                      );
-
-                      setShowDropdown(
-                        false
-                      );
-
-                    }}
-                  >
-
-                    {form.attended_by.length > 0
-
-                      ? form.attended_by
-                          .map(
-                            (email) => {
-
-                              const user =
-                                users.find(
-                                  (u) =>
-                                    u.email ===
-                                    email
-                                );
-
-                              return (
-                                user?.name ||
-                                email
-                              );
-
-                            }
-                          )
-                          .join(", ")
-
-                      : "Select Attended Users"}
-
-                  </div>
-
-                  {showAttendDropdown && (
-
-                    <div className="dropdown-list">
-
-                      {users.map((u) => (
-
-                        <label
-                          key={u._id}
-                          className="dropdown-item"
-                        >
-
-                          <input
-                            type="checkbox"
-
-                            checked={
-                              form.attended_by.includes(
-                                u.email
-                              )
-                            }
-
-                            onChange={() =>
-                              handleAttendedChange(
-                                u
-                              )
-                            }
-
-                          />
-
-                          {u.name}
-
-                          <span
-                            style={{
-                              marginLeft: 6,
-                              fontSize: 12,
-                              color: "#888"
-                            }}
-                          >
-                            ({u.role})
-                          </span>
-
-                        </label>
-
-                      ))}
-
-                    </div>
-
-                  )}
-
-                </div>
-
-              </div>
-
-
-{/* SITE VISIT BY */}
-<div className="form-group">
-  <label>Site Visit By</label>
-
-  <select
-    name="site_visit_by"
-    value={form.site_visit_by}
-    onChange={handleChange}
-  >
-    <option value="">
-      Select Site Visit Executive
-    </option>
-
-    {siteVisitExecutives.map((user) => (
-      <option key={user.email} value={user.email}>
-        {user.name}
-      </option>
-    ))}
-  </select>
-</div>
-
-
-              {/* =================================================
-                  CLOSING BY
-              ================================================= */}
-
-              <div className="form-group">
-
-                <label>
-                  Closing By
-                </label>
-
-                <select
-                  name="closing_by"
-                  value={form.closing_by}
-                  onChange={handleChange}
-                >
-
-                  <option value="">
-                    Select Closing Executive
-                  </option>
-
-                  {users
-                    .filter(
-                      (u) =>
-                        u.role ===
-                        "executive"
-                    )
-                    .map((u) => (
-
-                      <option
-                        key={u._id}
-                        value={u.email}
-                      >
-                        {u.name}
-                      </option>
-
-                    ))}
-
-                </select>
-
-              </div>
-
-              {/* =================================================
-                  ASSIGNMENT DETAILS
-              ================================================= */}
+              {/* CALLING BY */}
+
+              <MultiSelect
+                label="Calling By"
+                options={callingOptions}
+                value={form.calling_by}
+                onChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    calling_by: value
+                  }))
+                }
+                placeholder="Select Calling Executives"
+              />
+
+              {/* ATTENDING BY */}
+
+              <MultiSelect
+                label="Attending By"
+                options={attendingOptions}
+                value={form.attended_by}
+                onChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    attended_by: value
+                  }))
+                }
+                placeholder="Select Attending Users"
+              />
+
+              {/* SITE VISIT BY */}
+
+              <MultiSelect
+                label="Site Visit By"
+                options={siteVisitOptions}
+                value={form.site_visit_by}
+                onChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    site_visit_by: value
+                  }))
+                }
+                placeholder="Select Site Visit Executives"
+              />
+
+              {/* CLOSING BY */}
+
+              <MultiSelect
+                label="Closing By"
+                options={closingOptions}
+                value={form.closing_by}
+                onChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    closing_by: value
+                  }))
+                }
+                placeholder="Select Closing Executives"
+              />
+
+              {/* ADDITIONAL INFORMATION */}
 
               <div className="form-section-title">
-                Assignment Details
+                Additional Information
               </div>
 
               {/* REMARK */}
 
               <div className="form-group">
-
-                <label>
-                  Remark
-                </label>
+                <label>Remark</label>
 
                 <textarea
                   name="remark"
+                  rows="4"
+                  placeholder="Enter Visit Remark"
                   value={form.remark}
                   onChange={handleChange}
                 />
-
               </div>
 
-              {/* =================================================
-                  ASSIGN MANAGER
-              ================================================= */}
+              {/* REGARDING - AFTER REMARK */}
 
               <div className="form-group">
+                <label>Regarding</label>
 
-                <label>
-                  Assign Manager
-                </label>
-
-                <select
-                  name="attendedManager"
-                  value={form.attendedManager}
+                <input
+                  type="text"
+                  name="regarding"
+                  placeholder="Enter Regarding"
+                  value={form.regarding}
                   onChange={handleChange}
-                >
-
-                  <option value="">
-                    Select Manager
-                  </option>
-
-                  {managers.map((m) => (
-
-                    <option
-                      key={m._id}
-                      value={m._id}
-                    >
-                      {m.name}
-                    </option>
-
-                  ))}
-
-                </select>
-
+                />
               </div>
 
-              {/* =================================================
-                  SAVE
-              ================================================= */}
+              {/* BUTTONS */}
 
-              <button
-                type="submit"
-                className="save-btn"
-                disabled={loading}
-              >
+              <div className="visit-form-actions">
+                <button
+                  type="button"
+                  className="visit-reset-btn"
+                  onClick={resetForm}
+                  disabled={loading}
+                >
+                  Reset
+                </button>
 
-                {loading
-                  ? "Saving..."
-                  : "Save Visit"}
-
-              </button>
+                <button
+                  type="submit"
+                  className="save-btn"
+                  disabled={loading}
+                >
+                  {loading ? "Saving..." : "Save Visit"}
+                </button>
+              </div>
 
             </form>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
-
   );
-
 }
