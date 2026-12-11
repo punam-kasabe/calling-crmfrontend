@@ -1963,3 +1963,43 @@ body,
   font-size: 14px !important;
   font-weight: 700;
 }
+
+/* =========================================
+   TEAM LEADERBOARD - BIG FONT
+========================================= */
+
+.leaderboard-card .section-title h2 {
+  font-size: 21px !important;
+  font-weight: 800 !important;
+}
+
+.leaderboard-card .section-title p {
+  font-size: 14px !important;
+}
+
+.leaderboard-card .leader-item {
+  min-height: 58px;
+  gap: 12px;
+}
+
+.leaderboard-card .rank {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
+.leaderboard-card .leader-avatar {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+
+.leaderboard-card .leader-name {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+
+.leaderboard-card .leader-item strong {
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
