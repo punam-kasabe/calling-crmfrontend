@@ -965,7 +965,7 @@ export default function Dashboard() {
 </div>
                 </div>
 
-          
+               
 {/* TEAM LEADERBOARD */}
 
 <div className="modern-card leaderboard-card">
@@ -979,8 +979,15 @@ export default function Dashboard() {
       </span>
 
       <div>
-        <h2>Team Leaderboard</h2>
-        <p>Top performing executives by bookings</p>
+
+        <h2>
+          Team Leaderboard
+        </h2>
+
+        <p>
+          Top performing executives by bookings
+        </p>
+
       </div>
 
     </div>
@@ -991,15 +998,24 @@ export default function Dashboard() {
 
     {(() => {
 
-      const bookingLeaderboard = [
-        ...(dashboard.bookingPerformance || [])
-      ]
+      // BOOKING COUNT WISE SORTING
+
+      const bookingLeaderboard = (
+        dashboard.bookingPerformance || []
+      )
         .map((item) => ({
           ...item,
           count: Number(item.count || 0)
         }))
-        .filter((item) => item.name && item.count > 0)
-        .sort((a, b) => b.count - a.count)
+        .filter(
+          (item) =>
+            item.name &&
+            item.name.trim() !== "" &&
+            item.count > 0
+        )
+        .sort(
+          (a, b) => b.count - a.count
+        )
         .slice(0, 5);
 
       const topCount =
@@ -1010,7 +1026,10 @@ export default function Dashboard() {
         bookingLeaderboard.map((l, index) => {
 
           const progress = topCount
-            ? (l.count / topCount) * 100
+            ? Math.min(
+                100,
+                (l.count / topCount) * 100
+              )
             : 0;
 
           return (
@@ -1019,22 +1038,37 @@ export default function Dashboard() {
               className={`leader-item ${
                 index === 0 ? "leader-first" : ""
               }`}
-              key={l._id || l.email || l.name || index}
+              key={
+                l._id ||
+                l.email ||
+                l.name ||
+                index
+              }
             >
+
+              {/* RANK */}
 
               <div className="rank">
                 {index + 1}
               </div>
 
+              {/* AVATAR */}
+
               <div className="leader-avatar">
+
                 {getName(l.name)
                   .charAt(0)
                   .toUpperCase()}
+
               </div>
+
+              {/* EXECUTIVE NAME */}
 
               <div className="leader-name">
                 {getName(l.name)}
               </div>
+
+              {/* BOOKING PROGRESS */}
 
               <div className="leader-progress">
 
@@ -1046,6 +1080,8 @@ export default function Dashboard() {
                 />
 
               </div>
+
+              {/* TOTAL BOOKINGS */}
 
               <strong>
                 {formatNumber(l.count)}
@@ -1070,6 +1106,8 @@ export default function Dashboard() {
   </div>
 
 </div>
+
+              </div>
 
               {/* =================================================
                   ANALYTICS GRID
