@@ -124,7 +124,7 @@ export default function CreateVisit() {
     visitDate: "",
     clientName: "",
     mobile: "",
-    clientType: "New",
+    clientType: "",
     project: "",
 
     calling_by: [],
@@ -147,8 +147,7 @@ export default function CreateVisit() {
           `${API}/all-users`,
           {
             headers: {
-              Authorization:
-                `Bearer ${localStorage.getItem("token")}`
+              Authorization: `Bearer ${localStorage.getItem("token")}`
             }
           }
         );
@@ -184,17 +183,19 @@ export default function CreateVisit() {
     value: name
   }));
 
-  const attendingOptions = users.map((user) => ({
-    label: user.name || user.email,
-    value: user.email
-  }));
+  const attendingOptions = users
+    .filter((user) => user.email)
+    .map((user) => ({
+      label: user.name || user.email,
+      value: user.email
+    }));
 
- const closingOptions = users
-  .filter((user) => user.email)
-  .map((user) => ({
-    label: user.name || user.email,
-    value: user.email
-  }));
+  const closingOptions = users
+    .filter((user) => user.email)
+    .map((user) => ({
+      label: user.name || user.email,
+      value: user.email
+    }));
 
   const siteVisitOptions = siteVisitExecutives.map((user) => ({
     label: user.name,
@@ -210,7 +211,7 @@ export default function CreateVisit() {
       visitDate: "",
       clientName: "",
       mobile: "",
-      clientType: "New",
+      clientType: "",
       project: "",
 
       calling_by: [],
@@ -224,61 +225,49 @@ export default function CreateVisit() {
   };
 
   // =========================================================
-  // SUBMIT
+  // SUBMIT - ALL FIELDS OPTIONAL
   // =========================================================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.clientName.trim()) {
-      alert("Please enter Client Name");
-      return;
-    }
-
-    if (!/^[0-9]{10}$/.test(form.mobile)) {
-      alert("Please enter valid 10 digit Mobile Number");
-      return;
-    }
-
-    if (!form.visitDate) {
-      alert("Please select Visit Date");
-      return;
-    }
-
-    if (!form.project) {
-      alert("Please select Interested Project");
-      return;
-    }
-
-    if (form.site_visit_by.length === 0) {
-      alert("Please select Site Visit By Executive");
-      return;
-    }
-
     setLoading(true);
 
     try {
-     const payload = {
-  ...form,
-  clientType: form.clientType,
-  site_visit_by: form.site_visit_by,
-  visitStatus: "VISIT_DONE",
-  status: "Visit Done"
-};
+      const payload = {
+        ...form,
+
+        visitDate: form.visitDate || "",
+        clientName: form.clientName.trim(),
+        mobile: form.mobile,
+        clientType: form.clientType,
+        project: form.project,
+
+        calling_by: form.calling_by,
+        attended_by: form.attended_by,
+        site_visit_by: form.site_visit_by,
+        closing_by: form.closing_by,
+
+        remark: form.remark,
+        regarding: form.regarding,
+
+        visitStatus: "VISIT_DONE",
+        status: "Visit Done"
+      };
 
       await axios.post(
         `${API}/create-visit`,
         payload,
         {
           headers: {
-            Authorization:
-              `Bearer ${localStorage.getItem("token")}`
+            Authorization: `Bearer ${localStorage.getItem("token")}`
           }
         }
       );
 
       alert("Visit Created Successfully!");
       resetForm();
+
     } catch (err) {
       console.error(
         "Create Visit Error:",
@@ -289,6 +278,7 @@ export default function CreateVisit() {
         err.response?.data?.message ||
         "Error Creating Visit"
       );
+
     } finally {
       setLoading(false);
     }
@@ -340,7 +330,6 @@ export default function CreateVisit() {
                   name="visitDate"
                   value={form.visitDate}
                   onChange={handleChange}
-                  required
                 />
               </div>
 
@@ -355,7 +344,6 @@ export default function CreateVisit() {
                   placeholder="Enter Client Name"
                   value={form.clientName}
                   onChange={handleChange}
-                  required
                 />
               </div>
 
@@ -379,7 +367,6 @@ export default function CreateVisit() {
                       mobile: value
                     }));
                   }}
-                  required
                 />
               </div>
 
@@ -392,8 +379,8 @@ export default function CreateVisit() {
                   name="clientType"
                   value={form.clientType}
                   onChange={handleChange}
-                  required
                 >
+                  <option value="">Select Client Type</option>
                   <option value="New">New</option>
                   <option value="Old">Old</option>
                   <option value="Other">Other</option>
@@ -409,7 +396,6 @@ export default function CreateVisit() {
                   name="project"
                   value={form.project}
                   onChange={handleChange}
-                  
                 >
                   <option value="">Select Project</option>
                   <option value="99villa">99villa</option>
@@ -507,7 +493,7 @@ export default function CreateVisit() {
                 />
               </div>
 
-              {/* REGARDING - AFTER REMARK */}
+              {/* REGARDING */}
 
               <div className="form-group">
                 <label>Regarding</label>
