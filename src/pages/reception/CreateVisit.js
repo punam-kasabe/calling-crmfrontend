@@ -36,24 +36,24 @@ const siteVisitExecutives = [
 
 function MultiSelect({
   label,
-  options,
-  value,
+  options = [],
+  value = [],
   onChange,
   placeholder = "Select Users"
 }) {
   const [open, setOpen] = useState(false);
 
+  const safeValue = Array.isArray(value) ? value : [];
+
   const selectedNames = options
-    .filter((item) => value.includes(item.value))
+    .filter((item) => safeValue.includes(item.value))
     .map((item) => item.label);
 
   const toggleValue = (selectedValue) => {
-    if (value.includes(selectedValue)) {
-      onChange(
-        value.filter((item) => item !== selectedValue)
-      );
+    if (safeValue.includes(selectedValue)) {
+      onChange(safeValue.filter((item) => item !== selectedValue));
     } else {
-      onChange([...value, selectedValue]);
+      onChange([...safeValue, selectedValue]);
     }
   };
 
@@ -65,7 +65,7 @@ function MultiSelect({
         <button
           type="button"
           className="visit-multiselect-trigger"
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen((prev) => !prev)}
         >
           <span>
             {selectedNames.length > 0
@@ -86,7 +86,7 @@ function MultiSelect({
                 >
                   <input
                     type="checkbox"
-                    checked={value.includes(item.value)}
+                    checked={safeValue.includes(item.value)}
                     onChange={() => toggleValue(item.value)}
                   />
 
@@ -119,6 +119,8 @@ export default function CreateVisit() {
   const [isOpen, setIsOpen] = useState(true);
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(true);
+  const [usersError, setUsersError] = useState("");
 
   const [form, setForm] = useState({
     visitDate: "",
@@ -136,16 +138,106 @@ export default function CreateVisit() {
     regarding: ""
   });
 
-  
+  // =========================================================
+  // FETCH ALL USERS
+  // =========================================================
+
+  useEffect(() => {
+    let mounted = true;
+
+    const fetchUsers = async () => {
+      setUsersLoading(true);
+      setUsersError("");
+
+      try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          throw new Error("Login token not found. Please login again.");
+        }
+
+        const response = await axios.get(`${API}/all-users`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        console.log("ALL USERS API RESPONSE:", response.data);
+
+        const userList = Array.isArray(response.data)
+          ? response.data
+          : Array.isArray(response.data?.users)
+            ? response.data.users
+            : [];
+
+        // Remove invalid and duplicate users
+        const uniqueUsers = [];
+        const seenEmails = new Set();
+
+        userList.forEach((user) => {
+          if (!user || !user.email) return;
+
+          const email = String(user.email).trim().toLowerCase();
+
+          if (!email || seenEmails.has(email)) return;
+
+          seenEmails.add(email);
+
+          uniqueUsers.push({
+            ...user,
+            email,
+            name: user.name || user.email
+          });
+        });
+
+        console.log("USERS AVAILABLE:", uniqueUsers);
+
+        if (mounted) {
+          setUsers(uniqueUsers);
+
+          if (uniqueUsers.length === 0) {
+            setUsersError("No users found in All Users API.");
+          }
+        }
+      } catch (error) {
+        console.error(
+          "FETCH USERS ERROR:",
+          error.response?.status,
+          error.response?.data || error.message
+        );
+
+        if (mounted) {
+          setUsers([]);
+          setUsersError(
+            error.response?.data?.message ||
+            error.message ||
+            "Unable to fetch users."
+          );
+        }
+      } finally {
+        if (mounted) {
+          setUsersLoading(false);
+        }
+      }
+    };
+
+    fetchUsers();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // =========================================================
   // INPUT CHANGE
   // =========================================================
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setForm((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [name]: value
     }));
   };
 
@@ -200,22 +292,33 @@ export default function CreateVisit() {
   };
 
   // =========================================================
-  // SUBMIT - ALL FIELDS OPTIONAL
+  // SUBMIT VISIT
   // =========================================================
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     setLoading(true);
 
     try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        throw new Error("Login token not found. Please login again.");
+      }
+
       const payload = {
         ...form,
 
         visitDate: form.visitDate || "",
         clientName: form.clientName.trim(),
-        mobile: form.mobile,
+        mobile: form.mobile.trim(),
+
+        // Selected Client Type remains unchanged
         clientType: form.clientType,
+
         project: form.project,
 
         calling_by: form.calling_by,
@@ -230,27 +333,31 @@ export default function CreateVisit() {
         status: "Visit Done"
       };
 
+      console.log("CREATE VISIT PAYLOAD:", payload);
+
       await axios.post(
         `${API}/create-visit`,
         payload,
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`
+            Authorization: `Bearer ${token}`
           }
         }
       );
 
       alert("Visit Created Successfully!");
+
       resetForm();
 
     } catch (err) {
       console.error(
-        "Create Visit Error:",
+        "CREATE VISIT ERROR:",
         err.response?.data || err
       );
 
       alert(
         err.response?.data?.message ||
+        err.message ||
         "Error Creating Visit"
       );
 
@@ -282,9 +389,7 @@ export default function CreateVisit() {
 
             <div className="visit-header">
               <h1>Create Visit</h1>
-              <p>
-                Add client visit and executive details
-              </p>
+              <p>Add client visit and executive details</p>
             </div>
 
             <form
@@ -362,7 +467,7 @@ export default function CreateVisit() {
                 </select>
               </div>
 
-              {/* INTERESTED PROJECT */}
+              {/* PROJECT */}
 
               <div className="form-group">
                 <label>Interested Project</label>
@@ -415,7 +520,11 @@ export default function CreateVisit() {
                     attended_by: value
                   }))
                 }
-                placeholder="Select Attending Users"
+                placeholder={
+                  usersLoading
+                    ? "Loading Users..."
+                    : "Select Attending Users"
+                }
               />
 
               {/* SITE VISIT BY */}
@@ -445,8 +554,18 @@ export default function CreateVisit() {
                     closing_by: value
                   }))
                 }
-                placeholder="Select Closing Executives"
+                placeholder={
+                  usersLoading
+                    ? "Loading Users..."
+                    : "Select Closing Users"
+                }
               />
+
+              {usersError && (
+                <p style={{ color: "red", fontSize: "13px" }}>
+                  Users Loading Error: {usersError}
+                </p>
+              )}
 
               {/* ADDITIONAL INFORMATION */}
 
