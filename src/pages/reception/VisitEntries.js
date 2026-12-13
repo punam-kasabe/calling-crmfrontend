@@ -1,12 +1,13 @@
+
 import { useEffect, useState } from "react";
 import axios from "axios";
 import * as XLSX from "xlsx";
 import Sidebar from "../../components/Sidebar";
-
 import "../../styles/visitentries.css";
 
-export default function VisitEntries() {
+const API = "https://calling-crm-backend-7w52.onrender.com/api";
 
+export default function VisitEntries() {
   const [isOpen, setIsOpen] = useState(true);
   const [visits, setVisits] = useState([]);
   const [searchMobile, setSearchMobile] = useState("");
@@ -20,23 +21,6 @@ export default function VisitEntries() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
-  /* =========================================================
-     SITE VISIT EXECUTIVES
-  ========================================================= */
-
-  const siteVisitExecutiveNames = [
-    "Harsh",
-    "Siddhesh",
-    "Chaitanya",
-    "Yash",
-    "Sushant",
-    "Omi"
-  ];
-
-  /* =========================================================
-     EDIT VISIT STATE
-  ========================================================= */
-
   const [editVisit, setEditVisit] = useState({
     _id: "",
     clientName: "",
@@ -48,478 +32,327 @@ export default function VisitEntries() {
     source: "",
     status: "New",
     assigned_to: "",
-
-    attendedManager: null,
-
+    attendedManager: "",
     calling_by: [],
     attended_by: [],
-
     site_visit_by: "",
     closing_by: "",
-
     visitStatus: "IN_OFFICE",
     bookingStatus: "PENDING",
-
     remark: ""
   });
 
- /* =========================================================
-   EDIT VISIT
-========================================================= */
+  /* =========================================================
+     USER VALUE NORMALIZATION
+     Supports email, name and MongoDB ID
+  ========================================================= */
 
-const handleEdit = (visit) => {
+  const findUser = (value) => {
+    if (!value) return null;
 
-  setEditVisit({
+    if (typeof value === "object") {
+      if (value.email) return findUser(value.email);
+      if (value.name) return findUser(value.name);
+      if (value._id) return findUser(String(value._id));
+      return null;
+    }
 
-    _id: visit._id || "",
+    const searchValue = String(value).trim().toLowerCase();
 
-    clientName:
-      visit.clientName ||
-      visit.name ||
-      "",
+    return users.find((u) =>
+      String(u.email || "").trim().toLowerCase() === searchValue ||
+      String(u.name || "").trim().toLowerCase() === searchValue ||
+      String(u._id || "") === String(value)
+    ) || null;
+  };
 
-    mobile:
-      visit.mobile ||
-      visit.phone ||
-      "",
+  const getExecutiveName = (value) => {
+    if (!value) return "-";
 
-    project:
-      visit.project ||
-      "",
+    if (Array.isArray(value)) {
+      const names = value
+        .map((item) => getExecutiveName(item))
+        .filter((item) => item && item !== "-");
 
-    visitDate:
-      visit.visitDate
-        ? new Date(visit.visitDate)
-            .toISOString()
-            .split("T")[0]
-        : "",
+      return names.length ? names.join(", ") : "-";
+    }
 
-    clientType:
-      visit.clientType ||
-      "New",
+    if (typeof value === "object") {
+      if (value.name) return value.name;
+      if (value.email) return getExecutiveName(value.email);
+      if (value._id) return getExecutiveName(String(value._id));
+      return "-";
+    }
 
-    department:
-      visit.department ||
-      "",
+    const user = findUser(value);
+    return user?.name || String(value);
+  };
 
-    source:
-      visit.source ||
-      "",
+  // Existing old records may contain names instead of emails.
+  // Convert matched names/IDs to email for edit dropdowns.
+  const normalizeUserValue = (value) => {
+    if (!value) return "";
 
-    status:
-      visit.status ||
-      "New",
+    if (typeof value === "object") {
+      if (value.email) return normalizeUserValue(value.email);
+      if (value.name) return normalizeUserValue(value.name);
+      if (value._id) return normalizeUserValue(String(value._id));
+      return "";
+    }
 
-    assigned_to:
-      visit.assigned_to ||
-      visit.assigned_to_email ||
-      "",
+    const user = findUser(value);
+    return user?.email || String(value);
+  };
 
-    attendedManager:
-      visit.attendedManager?._id ||
-      visit.attendedManager ||
-      "",
+  const normalizeUserArray = (value) => {
+    if (!value) return [];
 
-    calling_by:
-      Array.isArray(visit.calling_by)
-        ? visit.calling_by
-        : [],
+    const values = Array.isArray(value) ? value : [value];
 
-    attended_by:
-      Array.isArray(visit.attended_by)
-        ? visit.attended_by
-        : [],
-
-    site_visit_by:
-      visit.site_visit_by ||
-      visit.siteVisitBy?.email ||
-      visit.siteVisitBy?.name ||
-      "",
-
-    closing_by:
-      visit.closing_by ||
-      visit.closingExecutive ||
-      "",
-
-    visitStatus:
-      visit.visitStatus ||
-      "IN_OFFICE",
-
-    bookingStatus:
-      visit.bookingStatus ||
-      "PENDING",
-
-    remark:
-      visit.remark ||
-      ""
-
-  });
-
-  setShowEditModal(true);
-};
-
+    return values
+      .map((item) => normalizeUserValue(item))
+      .filter(Boolean);
+  };
 
   /* =========================================================
      FETCH DATA
   ========================================================= */
 
   useEffect(() => {
-
     fetchVisits();
     fetchUsers();
-
   }, []);
 
-  /* =========================================================
-     FETCH VISITS
-  ========================================================= */
-
   const fetchVisits = async () => {
-
     try {
-
-      const res = await axios.get(
-        "https://calling-crm-backend-7w52.onrender.com/api/visits"
-      );
-
-      setVisits(res.data || []);
+      const res = await axios.get(`${API}/visits`);
+      setVisits(Array.isArray(res.data) ? res.data : []);
       setCurrentPage(1);
-
     } catch (err) {
-
-      console.log(err);
-
+      console.log("FETCH VISITS ERROR:", err);
     }
-
   };
-
-  /* =========================================================
-     FETCH USERS
-  ========================================================= */
 
   const fetchUsers = async () => {
-
     try {
-
-      const res = await axios.get(
-        "https://calling-crm-backend-7w52.onrender.com/api/all-users",
-        {
-          headers: {
-            Authorization:
-              `Bearer ${localStorage.getItem("token")}`
-          }
+      const res = await axios.get(`${API}/all-users`, {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
         }
-      );
+      });
 
-      setUsers(res.data || []);
+      const userList = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(res.data?.users)
+          ? res.data.users
+          : [];
 
+      setUsers(userList);
     } catch (err) {
-
-      console.log(err);
-
+      console.log("FETCH USERS ERROR:", err);
     }
-
   };
 
- 
-
-/* =========================================================
-   EXECUTIVE NAME DISPLAY
-========================================================= */
-
-const getExecutiveName = (value) => {
-  if (!value) return "-";
-
-  // Multiple users
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => getExecutiveName(item))
-      .filter(Boolean)
-      .join(", ");
-  }
-
-  // Object value
-  if (typeof value === "object") {
-    if (value.name) return value.name;
-
-    if (value.email) {
-      return getExecutiveName(value.email);
-    }
-
-    if (value._id) {
-      return getExecutiveName(String(value._id));
-    }
-
-    return "-";
-  }
-
-  const searchValue = String(value).trim().toLowerCase();
-
-  // Match email, name or ID
-  const user = users.find((u) => (
-    String(u.email || "").trim().toLowerCase() === searchValue ||
-    String(u.name || "").trim().toLowerCase() === searchValue ||
-    String(u._id || "") === String(value)
-  ));
-
-  return user?.name || String(value);
-};
-
-
   /* =========================================================
-   HANDLE CHANGE
-========================================================= */
+     EDIT VISIT
+  ========================================================= */
 
-const handleChange = (e) => {
-
-  setEditVisit(prev => ({
-    ...prev,
-    [e.target.name]: e.target.value
-  }));
-
-};
-
-/* =========================================================
-   CALLING BY CHANGE
-========================================================= */
-
-const handleCallingByChange = (e) => {
-
-  const values = Array.from(
-    e.target.selectedOptions,
-    option => option.value
-  );
-
-  setEditVisit(prev => ({
-    ...prev,
-    calling_by: values
-  }));
-
-};
-
-
-/* =========================================================
-   ATTENDED BY CHANGE
-========================================================= */
-
-const handleAttendedByChange = (e) => {
-
-  const values = Array.from(
-    e.target.selectedOptions,
-    option => option.value
-  );
-
-  setEditVisit(prev => ({
-    ...prev,
-    attended_by: values
-  }));
-
-};
-
-/* =========================================================
-   UPDATE VISIT
-========================================================= */
-
-const updateVisit = async () => {
-
-  try {
-
-    const payload = {
+  const handleEdit = (visit) => {
+    setEditVisit({
+      _id: visit._id || "",
 
       clientName:
-        editVisit.clientName,
+        visit.clientName ||
+        visit.name ||
+        "",
 
       mobile:
-        editVisit.mobile,
+        visit.mobile ||
+        visit.phone ||
+        "",
 
-      project:
-        editVisit.project,
+      project: visit.project || "",
 
-      visitDate:
-        editVisit.visitDate,
+      visitDate: visit.visitDate
+        ? new Date(visit.visitDate).toISOString().split("T")[0]
+        : "",
 
-      clientType:
-        editVisit.clientType,
+      clientType: visit.clientType || "New",
+      department: visit.department || "",
+      source: visit.source || "",
+      status: visit.status || "New",
 
-      department:
-        editVisit.department,
-
-      source:
-        editVisit.source,
-
-      status:
-        editVisit.status,
-
-      assigned_to:
-        editVisit.assigned_to,
-
-      /* =========================
-         CALLING BY
-      ========================= */
-
-      calling_by:
-        Array.isArray(editVisit.calling_by)
-          ? editVisit.calling_by
-          : [],
-
-      /* =========================
-         ATTENDED BY
-      ========================= */
-
-      attended_by:
-        Array.isArray(editVisit.attended_by)
-          ? editVisit.attended_by
-          : [],
-
-      /* =========================
-         SITE VISIT BY
-      ========================= */
-
-      site_visit_by:
-        editVisit.site_visit_by || "",
-
-      /* =========================
-         CLOSING BY
-      ========================= */
-
-      closing_by:
-        editVisit.closing_by || "",
-
-      /* =========================
-         VISIT STATUS
-      ========================= */
-
-      visitStatus:
-        editVisit.visitStatus,
-
-      /* =========================
-         BOOKING STATUS
-      ========================= */
-
-      bookingStatus:
-        editVisit.bookingStatus,
-
-      /* =========================
-         REMARK
-      ========================= */
-
-      remark:
-        editVisit.remark,
-
-      /* =========================
-         ASSIGNED MANAGER
-      ========================= */
+      assigned_to: normalizeUserValue(
+        visit.assigned_to ||
+        visit.assigned_to_email ||
+        ""
+      ),
 
       attendedManager:
-        editVisit.attendedManager?._id ||
-        editVisit.attendedManager ||
+        visit.attendedManager?._id ||
+        visit.attendedManager ||
+        "",
+
+      calling_by: normalizeUserArray(visit.calling_by),
+      attended_by: normalizeUserArray(visit.attended_by),
+
+      site_visit_by: normalizeUserValue(
+        visit.site_visit_by ||
+        visit.siteVisitBy?.email ||
+        visit.siteVisitBy?.name ||
+        visit.site_visit_by_name ||
         ""
+      ),
 
-    };
+      closing_by: normalizeUserValue(
+        visit.closing_by ||
+        visit.closingExecutive ||
+        visit.closingBy ||
+        visit.closing_by_name ||
+        ""
+      ),
 
-    console.log(
-      "UPDATE VISIT PAYLOAD:",
-      payload
+      visitStatus: visit.visitStatus || "IN_OFFICE",
+      bookingStatus: visit.bookingStatus || "PENDING",
+      remark: visit.remark || ""
+    });
+
+    setShowEditModal(true);
+  };
+
+  /* =========================================================
+     HANDLE CHANGE
+  ========================================================= */
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setEditVisit((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleCallingByChange = (e) => {
+    const values = Array.from(
+      e.target.selectedOptions,
+      (option) => option.value
     );
 
-    await axios.put(
-      `https://calling-crm-backend-7w52.onrender.com/api/update-visit/${editVisit._id}`,
-      payload
+    setEditVisit((prev) => ({
+      ...prev,
+      calling_by: values
+    }));
+  };
+
+  const handleAttendedByChange = (e) => {
+    const values = Array.from(
+      e.target.selectedOptions,
+      (option) => option.value
     );
 
-    alert("Visit Updated Successfully");
+    setEditVisit((prev) => ({
+      ...prev,
+      attended_by: values
+    }));
+  };
 
-    setShowEditModal(false);
+  /* =========================================================
+     UPDATE VISIT
+  ========================================================= */
 
-    fetchVisits();
+  const updateVisit = async () => {
+    try {
+      const payload = {
+        clientName: editVisit.clientName,
+        mobile: editVisit.mobile,
+        project: editVisit.project,
+        visitDate: editVisit.visitDate,
+        clientType: editVisit.clientType,
+        department: editVisit.department,
+        source: editVisit.source,
+        status: editVisit.status,
+        assigned_to: editVisit.assigned_to,
 
-  }
+        calling_by: normalizeUserArray(editVisit.calling_by),
+        attended_by: normalizeUserArray(editVisit.attended_by),
 
-  catch (err) {
+        site_visit_by: normalizeUserValue(editVisit.site_visit_by),
+        closing_by: normalizeUserValue(editVisit.closing_by),
 
-    console.log(
-      "UPDATE VISIT ERROR:",
-      err
-    );
+        visitStatus: editVisit.visitStatus,
+        bookingStatus: editVisit.bookingStatus,
+        remark: editVisit.remark,
 
-    alert(
-      err.response?.data?.message ||
-      "Visit Update Failed"
-    );
+        attendedManager:
+          editVisit.attendedManager?._id ||
+          editVisit.attendedManager ||
+          ""
+      };
 
-  }
+      console.log("UPDATE VISIT PAYLOAD:", payload);
 
-};
+      await axios.put(
+        `${API}/update-visit/${editVisit._id}`,
+        payload
+      );
 
-/* =========================================================
+      alert("Visit Updated Successfully");
+      setShowEditModal(false);
+      fetchVisits();
+    } catch (err) {
+      console.log("UPDATE VISIT ERROR:", err);
+
+      alert(
+        err.response?.data?.message ||
+        "Visit Update Failed"
+      );
+    }
+  };
+
+  /* =========================================================
      SEARCH
   ========================================================= */
 
   const handleSearchChange = async (e) => {
-
     const value = e.target.value;
-
     setSearchMobile(value);
 
     if (value.trim().length < 2) {
-
       setSuggestions([]);
-
       return;
-
     }
 
     try {
-
       const res = await axios.get(
-        `https://calling-crm-backend-7w52.onrender.com/api/search-suggestions/${value}`
+        `${API}/search-suggestions/${encodeURIComponent(value)}`
       );
 
       setSuggestions(res.data || []);
-
     } catch (err) {
-
-      console.log(err);
-
+      console.log("SEARCH SUGGESTIONS ERROR:", err);
     }
-
   };
 
-  /* =========================================================
-     SEARCH VISIT
-  ========================================================= */
-
   const searchVisit = async (value = "") => {
-
-    const search =
-      (value || searchMobile).trim();
+    const search = (value || searchMobile).trim();
 
     if (!search) {
-
       fetchVisits();
-
       return;
-
     }
 
     try {
-
       const res = await axios.get(
-        `https://calling-crm-backend-7w52.onrender.com/api/search-client-details/${encodeURIComponent(search)}`
+        `${API}/search-client-details/${encodeURIComponent(search)}`
       );
 
-      setVisits([res.data]);
-
+      setVisits(res.data ? [res.data] : []);
       setCurrentPage(1);
-
       setSuggestions([]);
-
     } catch (err) {
-
       alert("Client Not Found");
-
     }
-
   };
 
   /* =========================================================
@@ -527,213 +360,95 @@ const updateVisit = async () => {
   ========================================================= */
 
   const filteredVisits = visits.filter((v) => {
-
-    if (!startDate && !endDate) {
-
-      return true;
-
-    }
+    if (!startDate && !endDate) return true;
 
     const visitDate =
       v.visitDate ||
       v.createdAt ||
       v.created_date;
 
-    if (!visitDate) {
+    if (!visitDate) return false;
 
-      return false;
-
-    }
-
-    const date =
-      new Date(visitDate);
+    const date = new Date(visitDate);
 
     if (startDate) {
+      const start = new Date(startDate);
+      start.setHours(0, 0, 0, 0);
 
-      const start =
-        new Date(startDate);
-
-      start.setHours(
-        0,
-        0,
-        0,
-        0
-      );
-
-      if (date < start) {
-
-        return false;
-
-      }
-
+      if (date < start) return false;
     }
 
     if (endDate) {
+      const end = new Date(endDate);
+      end.setHours(23, 59, 59, 999);
 
-      const end =
-        new Date(endDate);
-
-      end.setHours(
-        23,
-        59,
-        59,
-        999
-      );
-
-      if (date > end) {
-
-        return false;
-
-      }
-
+      if (date > end) return false;
     }
 
     return true;
-
   });
 
   /* =========================================================
      PAGINATION
   ========================================================= */
 
-  const totalPages =
-    Math.ceil(
-      filteredVisits.length /
-      entriesPerPage
-    );
+  const totalPages = Math.ceil(
+    filteredVisits.length / entriesPerPage
+  );
 
-  const startIndex =
-    (currentPage - 1) *
-    entriesPerPage;
+  const startIndex = (currentPage - 1) * entriesPerPage;
 
-  const endIndex =
-    startIndex +
-    entriesPerPage;
-
-  const currentVisits =
-    filteredVisits.slice(
-      startIndex,
-      endIndex
-    );
+  const currentVisits = filteredVisits.slice(
+    startIndex,
+    startIndex + entriesPerPage
+  );
 
   /* =========================================================
      EXPORT EXCEL
   ========================================================= */
 
   const exportToExcel = () => {
-
-    if (!visits || visits.length === 0) {
-
-      alert(
-        "No visit entries available to export."
-      );
-
+    if (!filteredVisits.length) {
+      alert("No visit entries available to export.");
       return;
-
     }
 
-    const excelData =
-      filteredVisits.map(
-        (v, index) => ({
+    const excelData = filteredVisits.map((v, index) => ({
+      "Sr No": index + 1,
+      "Client Name": v.clientName || v.name || "-",
+      "Mobile": v.mobile || v.phone || "-",
+      "Project": v.project || "-",
+      "Client Type": v.clientType || "New",
+      "Calling By": getExecutiveName(
+        v.calling_by || v.assignedTo || v.assigned_to
+      ),
+      "Attending": getExecutiveName(v.attended_by),
+      "Site Visit By": getExecutiveName(
+        v.site_visit_by ||
+        v.siteVisitBy ||
+        v.site_visit_by_name ||
+        v.siteVisitByName
+      ),
+      "Closing By": getExecutiveName(
+        v.closing_by ||
+        v.closingExecutive ||
+        v.closingBy ||
+        v.closing_by_name ||
+        v.closingExecutiveName
+      ),
+      "Remark": v.remark || "-",
+      "Visit Date": v.visitDate
+        ? new Date(v.visitDate).toLocaleDateString("en-GB")
+        : "-",
+      "Created Date": v.createdAt || v.created_date
+        ? new Date(
+            v.createdAt || v.created_date
+          ).toLocaleDateString("en-GB")
+        : "-"
+    }));
 
-          "Sr No":
-            index + 1,
-
-          "Client Name":
-            v.clientName ||
-            v.name ||
-            "-",
-
-          "Mobile":
-            v.mobile ||
-            v.phone ||
-            "-",
-
-          "Project":
-            v.project ||
-            "-",
-
-          "Client Type":
-            v.clientType ||
-            "New",
-
-          "Calling By":
-            Array.isArray(
-              v.calling_by
-            )
-              ? v.calling_by.join(", ")
-              : v.assignedTo ||
-                v.calling_by ||
-                "-",
-
-          "Attending":
-            v.attended_by
-              ? Array.isArray(v.attended_by)
-                ? v.attended_by
-                    .map(email => {
-
-                      const user =
-                        users.find(
-                          u =>
-                            u.email ===
-                            email
-                        );
-
-                      return (
-                        user?.name ||
-                        email
-                      );
-
-                    })
-                    .join(", ")
-                : v.attended_by
-              : "-",
-
-          "Site Visit By":
-            v.site_visit_by ||
-            v.siteVisitBy?.name ||
-            v.siteVisitBy?.email ||
-            "-",
-
-          "Closing By":
-            v.closing_by ||
-            v.closingExecutive ||
-            "-",
-
-          "Remark":
-            v.remark ||
-            "-",
-
-          "Visit Date":
-            v.visitDate
-              ? new Date(
-                  v.visitDate
-                ).toLocaleDateString(
-                  "en-GB"
-                )
-              : "-",
-
-          "Created Date":
-            v.createdAt ||
-            v.created_date
-              ? new Date(
-                  v.createdAt ||
-                  v.created_date
-                ).toLocaleDateString(
-                  "en-GB"
-                )
-              : "-"
-
-        })
-      );
-
-    const worksheet =
-      XLSX.utils.json_to_sheet(
-        excelData
-      );
-
-    const workbook =
-      XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
 
     XLSX.utils.book_append_sheet(
       workbook,
@@ -742,7 +457,6 @@ const updateVisit = async () => {
     );
 
     worksheet["!cols"] = [
-
       { wch: 8 },
       { wch: 28 },
       { wch: 15 },
@@ -755,1428 +469,606 @@ const updateVisit = async () => {
       { wch: 40 },
       { wch: 15 },
       { wch: 15 }
-
     ];
 
     XLSX.writeFile(
       workbook,
-      `Visit_Entries_${new Date()
-        .toISOString()
-        .split("T")[0]
-      }.xlsx`
+      `Visit_Entries_${new Date().toISOString().split("T")[0]}.xlsx`
     );
-
   };
+
+  /* =========================================================
+     EXECUTIVE DROPDOWN OPTIONS
+  ========================================================= */
+
+  const executiveUsers = users.filter(
+    (u) => u.role === "executive"
+  );
+
+  const attendingUsers = users.filter(
+    (u) =>
+      u.role === "executive" ||
+      u.role === "manager"
+  );
 
   /* =========================================================
      RETURN
   ========================================================= */
 
   return (
-
     <div className="layout">
-
       <Sidebar
         isOpen={isOpen}
-        toggleSidebar={() =>
-          setIsOpen(!isOpen)
-        }
+        toggleSidebar={() => setIsOpen(!isOpen)}
       />
 
-      <div
-        className={`main-content ${
-          isOpen
-            ? "shifted"
-            : "full"
-        }`}
-      >
-
+      <div className={`main-content ${isOpen ? "shifted" : "full"}`}>
         <div className="reception-page">
 
-          {/* =================================================
-              HEADER
-          ================================================= */}
-
+          {/* HEADER */}
           <div className="visit-header">
-
-            <h1>
-              Visit Entries
-            </h1>
+            <h1>Visit Entries</h1>
 
             <button
               className="export-excel-btn"
-              onClick={
-                exportToExcel
-              }
+              onClick={exportToExcel}
             >
               📊 Export Excel
             </button>
-
           </div>
 
-          {/* =================================================
-              DATE FILTER
-          ================================================= */}
-
+          {/* DATE FILTER */}
           <div className="date-filter-area">
-
             <div className="date-filter-group">
-
-              <label>
-                Start Date
-              </label>
-
+              <label>Start Date</label>
               <input
                 type="date"
-                value={
-                  startDate
-                }
+                value={startDate}
                 onChange={(e) => {
-
-                  setStartDate(
-                    e.target.value
-                  );
-
-                  setCurrentPage(
-                    1
-                  );
-
+                  setStartDate(e.target.value);
+                  setCurrentPage(1);
                 }}
               />
-
             </div>
 
             <div className="date-filter-group">
-
-              <label>
-                End Date
-              </label>
-
+              <label>End Date</label>
               <input
                 type="date"
-                value={
-                  endDate
-                }
-                min={
-                  startDate ||
-                  undefined
-                }
+                value={endDate}
+                min={startDate || undefined}
                 onChange={(e) => {
-
-                  setEndDate(
-                    e.target.value
-                  );
-
-                  setCurrentPage(
-                    1
-                  );
-
+                  setEndDate(e.target.value);
+                  setCurrentPage(1);
                 }}
               />
-
             </div>
 
             <button
               className="date-reset-btn"
               onClick={() => {
-
                 setStartDate("");
                 setEndDate("");
                 setCurrentPage(1);
-
               }}
             >
               Clear Date
             </button>
-
           </div>
 
-          {/* =================================================
-              SEARCH
-          ================================================= */}
-
+          {/* SEARCH */}
           <div className="search-area">
-
             <div className="search-box">
-
               <input
                 type="text"
                 placeholder="Search by Mobile or Client Name"
-                value={
-                  searchMobile
-                }
-                onChange={
-                  handleSearchChange
-                }
+                value={searchMobile}
+                onChange={handleSearchChange}
                 onKeyDown={(e) => {
-
-                  if (
-                    e.key ===
-                    "Enter"
-                  ) {
-
-                    searchVisit();
-
-                  }
-
+                  if (e.key === "Enter") searchVisit();
                 }}
               />
 
-              {suggestions.length >
-                0 && (
-
+              {suggestions.length > 0 && (
                 <div className="search-suggestions">
-
-                  {suggestions.map(
-                    (item) => (
-
-                      <div
-                        key={
-                          item._id
-                        }
-                        className="suggestion-item"
-                        onClick={() => {
-
-                          setSearchMobile(
-                            item.name
-                          );
-
-                          setSuggestions(
-                            []
-                          );
-
-                          searchVisit(
-                            item.phone ||
-                            item.name
-                          );
-
-                        }}
-                      >
-
-                        <div className="s-name">
-
-                          {
-                            item.name
-                          }
-
-                        </div>
-
-                        <div className="s-phone">
-
-                          {
-                            item.phone
-                          }
-
-                        </div>
-
-                      </div>
-
-                    )
-                  )}
-
+                  {suggestions.map((item) => (
+                    <div
+                      key={item._id}
+                      className="suggestion-item"
+                      onClick={() => {
+                        setSearchMobile(item.name);
+                        setSuggestions([]);
+                        searchVisit(item.phone || item.name);
+                      }}
+                    >
+                      <div className="s-name">{item.name}</div>
+                      <div className="s-phone">{item.phone}</div>
+                    </div>
+                  ))}
                 </div>
-
               )}
-
             </div>
 
-            <button
-              className="search-btn"
-              onClick={
-                searchVisit
-              }
-            >
+            <button className="search-btn" onClick={() => searchVisit()}>
               Search
             </button>
 
             <button
               className="reset-btn"
               onClick={() => {
-
                 setSearchMobile("");
                 setSuggestions([]);
                 setStartDate("");
                 setEndDate("");
                 setCurrentPage(1);
-
                 fetchVisits();
-
               }}
             >
               Reset
             </button>
-
           </div>
 
-          {/* =================================================
-              TABLE
-          ================================================= */}
-
+          {/* VISIT TABLE */}
           <table className="visit-table">
-
             <thead>
-
               <tr>
-
-                <th>
-                  Client
-                </th>
-
-                <th>
-                  Mobile
-                </th>
-
-                <th>
-                  Project
-                </th>
-
-                <th>
-                  Client Type
-                </th>
-
-                <th>
-                  Calling By
-                </th>
-
-                <th>
-                  Attending
-                </th>
-
-                <th>
-                  Site Visit By
-                </th>
-
-                <th>
-                  Closing By
-                </th>
-
-                <th>
-                  Remark
-                </th>
-
-                <th>
-                  Visit Date
-                </th>
-
-                <th>
-                  Created Date
-                </th>
-
-                <th>
-                  Action
-                </th>
-
+                <th>Client</th>
+                <th>Mobile</th>
+                <th>Project</th>
+                <th>Client Type</th>
+                <th>Calling By</th>
+                <th>Attending</th>
+                <th>Site Visit By</th>
+                <th>Closing By</th>
+                <th>Remark</th>
+                <th>Visit Date</th>
+                <th>Created Date</th>
+                <th>Action</th>
               </tr>
-
             </thead>
 
             <tbody>
+              {currentVisits.length > 0 ? (
+                currentVisits.map((v) => (
+                  <tr key={v._id}>
+                    <td>{v.clientName || v.name || "-"}</td>
 
-              {currentVisits.length >
-              0 ? (
+                    <td>{v.mobile || v.phone || "-"}</td>
 
-                currentVisits.map(
-                  (v) => (
+                    <td>{v.project || "-"}</td>
 
-                    <tr
-                      key={
-                        v._id
-                      }
-                    >
+                    <td>
+                      {v.clientType === "Old"
+                        ? "🟠 Old Client"
+                        : v.clientType === "New"
+                          ? "🟢 New Client"
+                          : v.clientType === "Other"
+                            ? "Other"
+                            : "-"}
+                    </td>
 
-                      {/* CLIENT */}
+                    {/* CALLING BY */}
+                    <td>
+                      {getExecutiveName(
+                        v.calling_by ||
+                        v.assignedTo ||
+                        v.assigned_to ||
+                        v.assigned_to_email
+                      )}
+                    </td>
 
-                      <td>
-                        {
-                          v.clientName ||
-                          v.name ||
-                          "-"
-                        }
-                      </td>
+                    {/* ATTENDING BY */}
+                    <td>
+                      {getExecutiveName(v.attended_by)}
+                    </td>
 
-                      {/* MOBILE */}
+                    {/* SITE VISIT BY */}
+                    <td>
+                      {getExecutiveName(
+                        v.site_visit_by ||
+                        v.siteVisitBy ||
+                        v.site_visit_by_name ||
+                        v.siteVisitByName
+                      )}
+                    </td>
 
-                      <td>
-                        {
-                          v.mobile ||
-                          v.phone ||
-                          "-"
-                        }
-                      </td>
+                    {/* CLOSING BY */}
+                    <td>
+                      {getExecutiveName(
+                        v.closing_by ||
+                        v.closingExecutive ||
+                        v.closingBy ||
+                        v.closing_by_name ||
+                        v.closingExecutiveName
+                      )}
+                    </td>
 
-                      {/* PROJECT */}
+                    <td className="remark-cell">
+                      {v.remark || "-"}
+                    </td>
 
-                      <td>
-                        {
-                          v.project ||
-                          "-"
-                        }
-                      </td>
+                    <td>
+                      {v.visitDate
+                        ? new Date(v.visitDate).toLocaleDateString("en-GB")
+                        : "-"}
+                    </td>
 
-                      {/* CLIENT TYPE */}
+                    <td>
+                      {v.createdAt || v.created_date
+                        ? new Date(
+                            v.createdAt || v.created_date
+                          ).toLocaleDateString("en-GB")
+                        : "-"}
+                    </td>
 
-                      <td>
-
-                        {
-                          (
-                            v.clientType ||
-                            ""
-                          ) ===
-                          "Old"
-
-                            ? "🟠 Old Client"
-
-                            : "🟢 New Client"
-
-                        }
-
-                      </td>
-
-                   
-{/* SITE VISIT BY */}
-<td>
-  {getExecutiveName(
-    v.site_visit_by ||
-    v.siteVisitBy ||
-    v.site_visit_by_name ||
-    v.siteVisitByName
-  )}
-</td>
-
-{/* CLOSING BY */}
-<td>
-  {getExecutiveName(
-    v.closing_by ||
-    v.closingExecutive ||
-    v.closingBy ||
-    v.closing_by_name ||
-    v.closingExecutiveName
-  )}
-</td>
-
-                   
-{/* SITE VISIT BY */}
-
-<td>
-  {getExecutiveName(
-    v.site_visit_by ||
-    v.siteVisitBy ||
-    v.site_visit_by_name ||
-    v.siteVisitByName
-  )}
-</td>
-
-
-                      
-{/* CLOSING BY */}
-
-<td>
-  {getExecutiveName(
-    v.closing_by ||
-    v.closingExecutive ||
-    v.closingBy ||
-    v.closing_by_name ||
-    v.closingExecutiveName
-  )}
-</td>
-
-                      {/* REMARK */}
-
-                      <td
-                        className="remark-cell"
+                    <td>
+                      <button
+                        className="edit-btn"
+                        onClick={() => handleEdit(v)}
                       >
-                        {
-                          v.remark ||
-                          "-"
-                        }
-                      </td>
-
-                      {/* VISIT DATE */}
-
-                      <td>
-
-                        {v.visitDate
-
-                          ? new Date(
-                              v.visitDate
-                            ).toLocaleDateString(
-                              "en-GB"
-                            )
-
-                          : "-"}
-
-                      </td>
-
-                      {/* CREATED DATE */}
-
-                      <td>
-
-                        {v.createdAt ||
-                        v.created_date
-
-                          ? new Date(
-                              v.createdAt ||
-                              v.created_date
-                            ).toLocaleDateString(
-                              "en-GB"
-                            )
-
-                          : "-"}
-
-                      </td>
-
-                      {/* ACTION */}
-
-                      <td>
-
-                        <button
-                          className="edit-btn"
-                          onClick={() =>
-                            handleEdit(
-                              v
-                            )
-                          }
-                        >
-                          Edit
-                        </button>
-
-                      </td>
-
-                    </tr>
-
-                  )
-                )
-
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))
               ) : (
-
                 <tr>
-
-                  <td
-                    colSpan="12"
-                    style={{
-                      textAlign:
-                        "center"
-                    }}
-                  >
+                  <td colSpan="12" style={{ textAlign: "center" }}>
                     No Entries Found
                   </td>
-
                 </tr>
-
               )}
-
             </tbody>
-
           </table>
 
-          {/* =================================================
-              PAGINATION
-          ================================================= */}
-
-          {totalPages >
-            1 && (
-
+          {/* PAGINATION */}
+          {totalPages > 1 && (
             <div className="pagination">
-
               <button
                 className="pagination-btn"
                 onClick={() =>
-                  setCurrentPage(
-                    prev =>
-                      prev - 1
-                  )
+                  setCurrentPage((prev) => Math.max(1, prev - 1))
                 }
-                disabled={
-                  currentPage ===
-                  1
-                }
+                disabled={currentPage === 1}
               >
                 Previous
               </button>
 
               <span className="pagination-info">
-
-                Page{" "}
-                {
-                  currentPage
-                }{" "}
-                of{" "}
-                {
-                  totalPages
-                }
-
+                Page {currentPage} of {totalPages}
               </span>
 
               <button
                 className="pagination-btn"
                 onClick={() =>
-                  setCurrentPage(
-                    prev =>
-                      prev + 1
+                  setCurrentPage((prev) =>
+                    Math.min(totalPages, prev + 1)
                   )
                 }
-                disabled={
-                  currentPage ===
-                  totalPages
-                }
+                disabled={currentPage === totalPages}
               >
                 Next
               </button>
-
             </div>
-
           )}
 
-          {/* =================================================
-              EDIT MODAL
-          ================================================= */}
-
+          {/* EDIT MODAL */}
           {showEditModal && (
-
             <div className="modal-overlay">
-
               <div className="edit-modal">
-
-                <h2>
-                  Edit Visit
-                </h2>
+                <h2>Edit Visit</h2>
 
                 <div className="modal-form">
 
                   {/* CLIENT NAME */}
-
                   <div className="form-group">
-
-                    <label>
-                      Client Name
-                    </label>
-
+                    <label>Client Name</label>
                     <input
                       name="clientName"
-                      value={
-                        editVisit.clientName ||
-                        ""
-                      }
+                      value={editVisit.clientName || ""}
                       readOnly
                     />
-
                   </div>
 
                   {/* MOBILE */}
-
                   <div className="form-group">
-
-                    <label>
-                      Mobile
-                    </label>
-
+                    <label>Mobile</label>
                     <input
                       name="mobile"
-                      value={
-                        editVisit.mobile ||
-                        ""
-                      }
+                      value={editVisit.mobile || ""}
                       readOnly
                     />
-
                   </div>
 
                   {/* PROJECT */}
-
                   <div className="form-group">
-
-                    <label>
-                      Project
-                    </label>
-
+                    <label>Project</label>
                     <select
                       name="project"
-                      value={
-                        editVisit.project ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.project || ""}
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Project
-                      </option>
-
-                      <option value="99villa">
-                        99villa
-                      </option>
-
-                      <option value="Karjat">
-                        Karjat
-                      </option>
-
-                      <option value="Alibaug Plot">
-                        Alibaug
-                      </option>
-
-                      <option value="Pen">
-                        Pen
-                      </option>
-
-                      <option value="MahaMumbai">
-                        MahaMumbai
-                      </option>
-
+                      <option value="">Select Project</option>
+                      <option value="99villa">99villa</option>
+                      <option value="Karjat">Karjat</option>
+                      <option value="Alibaug Plot">Alibaug</option>
+                      <option value="Pen">Pen</option>
+                      <option value="MahaMumbai">MahaMumbai</option>
                     </select>
-
                   </div>
 
                   {/* CLIENT TYPE */}
-
                   <div className="form-group">
-
-                    <label>
-                      Client Type
-                    </label>
-
+                    <label>Client Type</label>
                     <select
                       name="clientType"
-                      value={
-                        editVisit.clientType ||
-                        "New"
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.clientType || "New"}
+                      onChange={handleChange}
                     >
-
-                      <option value="New">
-                        New Client
-                      </option>
-
-                      <option value="Old">
-                        Old Client
-                      </option>
-
+                      <option value="New">New Client</option>
+                      <option value="Old">Old Client</option>
+                      <option value="Other">Other</option>
                     </select>
-
                   </div>
 
                   {/* VISIT DATE */}
-
                   <div className="form-group">
-
-                    <label>
-                      Visit Date
-                    </label>
-
+                    <label>Visit Date</label>
                     <input
                       type="date"
                       name="visitDate"
-                      value={
-                        editVisit.visitDate ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.visitDate || ""}
+                      onChange={handleChange}
                     />
-
                   </div>
 
                   {/* DEPARTMENT */}
-
                   <div className="form-group">
-
-                    <label>
-                      Department
-                    </label>
-
+                    <label>Department</label>
                     <select
                       name="department"
-                      value={
-                        editVisit.department ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.department || ""}
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Department
-                      </option>
-
-                      <option value="Sales & Marketing">
-                        Sales & Marketing
-                      </option>
-
-                      <option value="HR/Admin">
-                        HR/Admin
-                      </option>
-
-                      <option value="TeleCaller">
-                        TeleCaller
-                      </option>
-
-                      <option value="Aasma Ma'am">
-                        Aasma Ma'am
-                      </option>
-
-                      <option value="Nilesh Sir">
-                        Nilesh Sir
-                      </option>
-
+                      <option value="">Select Department</option>
+                      <option value="Sales & Marketing">Sales & Marketing</option>
+                      <option value="HR/Admin">HR/Admin</option>
+                      <option value="TeleCaller">TeleCaller</option>
+                      <option value="Aasma Ma'am">Aasma Ma'am</option>
+                      <option value="Nilesh Sir">Nilesh Sir</option>
                     </select>
-
                   </div>
 
                   {/* SOURCE */}
-
                   <div className="form-group">
-
-                    <label>
-                      Source
-                    </label>
-
+                    <label>Source</label>
                     <select
                       name="source"
-                      value={
-                        editVisit.source ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.source || ""}
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Source
-                      </option>
-
-                      <option value="Facebook">
-                        Facebook
-                      </option>
-
-                      <option value="Instagram">
-                        Instagram
-                      </option>
-
-                      <option value="Google Ads">
-                        Google Ads
-                      </option>
-
-                      <option value="99acres">
-                        99acres
-                      </option>
-
-                      <option value="MagicBricks">
-                        MagicBricks
-                      </option>
-
-                      <option value="Housing">
-                        Housing
-                      </option>
-
-                      <option value="Website">
-                        Website
-                      </option>
-
-                      <option value="WhatsApp">
-                        WhatsApp
-                      </option>
-
-                      <option value="JustDial">
-                        JustDial
-                      </option>
-
-                      <option value="Reference">
-                        Reference
-                      </option>
-
-                      <option value="Hoarding">
-                        Hoarding
-                      </option>
-
-                      <option value="Newspaper">
-                        Newspaper
-                      </option>
-
-                      <option value="Walk-In">
-                        Walk-In
-                      </option>
-
-                      <option value="Call Center">
-                        Call Center
-                      </option>
-
-                      <option value="Property Expo">
-                        Property Expo
-                      </option>
-
-                      <option value="YouTube">
-                        YouTube
-                      </option>
-
+                      <option value="">Select Source</option>
+                      <option value="Facebook">Facebook</option>
+                      <option value="Instagram">Instagram</option>
+                      <option value="Google Ads">Google Ads</option>
+                      <option value="99acres">99acres</option>
+                      <option value="MagicBricks">MagicBricks</option>
+                      <option value="Housing">Housing</option>
+                      <option value="Website">Website</option>
+                      <option value="WhatsApp">WhatsApp</option>
+                      <option value="JustDial">JustDial</option>
+                      <option value="Reference">Reference</option>
+                      <option value="Hoarding">Hoarding</option>
+                      <option value="Newspaper">Newspaper</option>
+                      <option value="Walk-In">Walk-In</option>
+                      <option value="Call Center">Call Center</option>
+                      <option value="Property Expo">Property Expo</option>
+                      <option value="YouTube">YouTube</option>
                     </select>
-
                   </div>
 
                   {/* ASSIGN TO */}
-
                   <div className="form-group">
-
-                    <label>
-                      Assign To
-                    </label>
-
+                    <label>Assign To</label>
                     <select
                       name="assigned_to"
-                      value={
-                        editVisit.assigned_to ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.assigned_to || ""}
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Executive
-                      </option>
-
-                      {users
-                        .filter(
-                          u =>
-                            u.role ===
-                            "executive"
-                        )
-                        .map(
-                          u => (
-
-                            <option
-                              key={
-                                u._id
-                              }
-                              value={
-                                u.email
-                              }
-                            >
-                              {
-                                u.name
-                              }
-                            </option>
-
-                          )
-                        )}
-
+                      <option value="">Select Executive</option>
+                      {executiveUsers.map((u) => (
+                        <option key={u._id} value={u.email}>
+                          {u.name}
+                        </option>
+                      ))}
                     </select>
-
                   </div>
 
                   {/* CALLING BY */}
-
                   <div className="form-group">
-
-                    <label>
-                      Calling By
-                    </label>
-
+                    <label>Calling By</label>
                     <select
                       multiple
-                      value={
-                        Array.isArray(
-                          editVisit.calling_by
-                        )
-                          ? editVisit.calling_by
-                          : []
-                      }
-                      onChange={
-                        handleCallingByChange
-                      }
-                      style={{
-                        minHeight:
-                          "100px"
-                      }}
+                      value={editVisit.calling_by}
+                      onChange={handleCallingByChange}
+                      style={{ minHeight: "100px" }}
                     >
-
-                      {users
-                        .filter(
-                          u =>
-                            u.role ===
-                            "executive"
-                        )
-                        .map(
-                          u => (
-
-                            <option
-                              key={
-                                u._id
-                              }
-                              value={
-                                u.name
-                              }
-                            >
-                              {
-                                u.name
-                              }
-                            </option>
-
-                          )
-                        )}
-
+                      {executiveUsers.map((u) => (
+                        <option key={u._id} value={u.email}>
+                          {u.name}
+                        </option>
+                      ))}
                     </select>
-
                   </div>
 
-                  {/* ATTENDING BY */}
-
+                  {/* ATTENDED BY */}
                   <div className="form-group">
-
-                    <label>
-                      Attended By
-                    </label>
-
+                    <label>Attended By</label>
                     <select
                       multiple
-                      value={
-                        Array.isArray(
-                          editVisit.attended_by
-                        )
-                          ? editVisit.attended_by
-                          : []
-                      }
-                      onChange={
-                        handleAttendedByChange
-                      }
-                      style={{
-                        minHeight:
-                          "100px"
-                      }}
+                      value={editVisit.attended_by}
+                      onChange={handleAttendedByChange}
+                      style={{ minHeight: "100px" }}
                     >
-
-                      {users
-                        .filter(
-                          u =>
-                            u.role ===
-                              "executive" ||
-                            u.role ===
-                              "manager"
-                        )
-                        .map(
-                          u => (
-
-                            <option
-                              key={
-                                u._id
-                              }
-                              value={
-                                u.email
-                              }
-                            >
-                              {
-                                u.name
-                              }
-                            </option>
-
-                          )
-                        )}
-
+                      {attendingUsers.map((u) => (
+                        <option key={u._id} value={u.email}>
+                          {u.name}
+                        </option>
+                      ))}
                     </select>
-
                   </div>
 
                   {/* SITE VISIT BY */}
-
                   <div className="form-group">
-
-                    <label>
-                      Site Visit By
-                    </label>
-
+                    <label>Site Visit By</label>
                     <select
                       name="site_visit_by"
-                      value={
-                        editVisit.site_visit_by ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.site_visit_by || ""}
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Site Visit Executive
-                      </option>
-
-                      {users
-                        .filter(
-                          u =>
-                            u.role ===
-                              "executive" &&
-                            siteVisitExecutiveNames.includes(
-                              u.name
-                            )
-                        )
-                        .map(
-                          u => (
-
-                            <option
-                              key={
-                                u._id
-                              }
-                              value={
-                                u.email
-                              }
-                            >
-                              {
-                                u.name
-                              }
-                            </option>
-
-                          )
-                        )}
-
+                      <option value="">Select Site Visit Executive</option>
+                      {executiveUsers.map((u) => (
+                        <option key={u._id} value={u.email}>
+                          {u.name}
+                        </option>
+                      ))}
                     </select>
-
                   </div>
 
                   {/* CLOSING BY */}
-
                   <div className="form-group">
-
-                    <label>
-                      Closing By
-                    </label>
-
+                    <label>Closing By</label>
                     <select
                       name="closing_by"
-                      value={
-                        editVisit.closing_by ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.closing_by || ""}
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Closing Executive
-                      </option>
-
-                      {users
-                        .filter(
-                          u =>
-                            u.role ===
-                            "executive"
-                        )
-                        .map(
-                          u => (
-
-                            <option
-                              key={
-                                u._id
-                              }
-                              value={
-                                u.email
-                              }
-                            >
-                              {
-                                u.name
-                              }
-                            </option>
-
-                          )
-                        )}
-
+                      <option value="">Select Closing Executive</option>
+                      {executiveUsers.map((u) => (
+                        <option key={u._id} value={u.email}>
+                          {u.name}
+                        </option>
+                      ))}
                     </select>
-
                   </div>
 
                   {/* ASSIGNED MANAGER */}
-
                   <div className="form-group">
-
-                    <label>
-                      Assigned Manager
-                    </label>
-
+                    <label>Assigned Manager</label>
                     <select
                       name="attendedManager"
                       value={
-                        editVisit
-                          .attendedManager?._id ||
-                        editVisit
-                          .attendedManager ||
+                        editVisit.attendedManager?._id ||
+                        editVisit.attendedManager ||
                         ""
                       }
-                      onChange={
-                        handleChange
-                      }
+                      onChange={handleChange}
                     >
-
-                      <option value="">
-                        Select Manager
-                      </option>
-
+                      <option value="">Select Manager</option>
                       {users
                         .filter(
-                          u =>
-                            u.role ===
-                              "manager" ||
-                            u.role ===
-                              "executive"
+                          (u) =>
+                            u.role === "manager" ||
+                            u.role === "executive"
                         )
-                        .map(
-                          u => (
-
-                            <option
-                              key={
-                                u._id
-                              }
-                              value={
-                                u._id
-                              }
-                            >
-                              {
-                                u.name
-                              }
-                            </option>
-
-                          )
-                        )}
-
+                        .map((u) => (
+                          <option key={u._id} value={u._id}>
+                            {u.name}
+                          </option>
+                        ))}
                     </select>
-
                   </div>
 
                   {/* LEAD STATUS */}
-
                   <div className="form-group">
-
-                    <label>
-                      Lead Status
-                    </label>
-
+                    <label>Lead Status</label>
                     <select
                       name="status"
-                      value={
-                        editVisit.status ||
-                        "New"
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.status || "New"}
+                      onChange={handleChange}
                     >
-
-                      <option value="New">
-                        New
-                      </option>
-
-                      <option value="Fresh">
-                        Fresh
-                      </option>
-
-                      <option value="Interested">
-                        Interested
-                      </option>
-
-                      <option value="Followup">
-                        Followup
-                      </option>
-
-                      <option value="Not Interested">
-                        Not Interested
-                      </option>
-
-                      <option value="Visit Done">
-                        Visit Done
-                      </option>
-
-                      <option value="Booked">
-                        Booked
-                      </option>
-
+                      <option value="New">New</option>
+                      <option value="Fresh">Fresh</option>
+                      <option value="Interested">Interested</option>
+                      <option value="Followup">Followup</option>
+                      <option value="Not Interested">Not Interested</option>
+                      <option value="Visit Done">Visit Done</option>
+                      <option value="Booked">Booked</option>
                     </select>
-
                   </div>
 
                   {/* VISIT STATUS */}
-
                   <div className="form-group full-width">
-
-                    <label>
-                      Visit Status
-                    </label>
-
+                    <label>Visit Status</label>
                     <select
                       name="visitStatus"
-                      value={
-                        editVisit.visitStatus ||
-                        "IN_OFFICE"
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.visitStatus || "IN_OFFICE"}
+                      onChange={handleChange}
                     >
-
-                      <option value="IN_OFFICE">
-                        In Office
-                      </option>
-
-                      <option value="VISIT_PENDING">
-                        Site Visit Pending
-                      </option>
-
-                      <option value="VISIT_DONE">
-                        Site Visit Done
-                      </option>
-
-                      <option value="DECISION_PENDING">
-                        Decision Pending
-                      </option>
-
-                      <option value="FOLLOWUP">
-                        Follow Up
-                      </option>
-
-                      <option value="BOOKED">
-                        Booked
-                      </option>
-
-                      <option value="NOT_BOOKED">
-                        Not Booked
-                      </option>
-
-                      <option value="CANCELLED">
-                        Cancelled
-                      </option>
-
+                      <option value="IN_OFFICE">In Office</option>
+                      <option value="VISIT_PENDING">Site Visit Pending</option>
+                      <option value="VISIT_DONE">Site Visit Done</option>
+                      <option value="DECISION_PENDING">Decision Pending</option>
+                      <option value="FOLLOWUP">Follow Up</option>
+                      <option value="BOOKED">Booked</option>
+                      <option value="NOT_BOOKED">Not Booked</option>
+                      <option value="CANCELLED">Cancelled</option>
                     </select>
-
                   </div>
 
                   {/* BOOKING STATUS */}
-
                   <div className="form-group full-width">
-
-                    <label>
-                      Booking Status
-                    </label>
-
+                    <label>Booking Status</label>
                     <select
                       name="bookingStatus"
-                      value={
-                        editVisit.bookingStatus ||
-                        "PENDING"
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.bookingStatus || "PENDING"}
+                      onChange={handleChange}
                     >
-
-                      <option value="PENDING">
-                        Pending
-                      </option>
-
-                      <option value="DECISION_PENDING">
-                        Decision Pending
-                      </option>
-
-                      <option value="NEGOTIATION">
-                        Negotiation
-                      </option>
-
-                      <option value="BOOKED">
-                        Booked
-                      </option>
-
-                      <option value="TOKEN_RECEIVED">
-                        Token Received
-                      </option>
-
-                      <option value="LOAN_PROCESS">
-                        Loan Process
-                      </option>
-
-                      <option value="REGISTRATION_PENDING">
-                        Registration Pending
-                      </option>
-
-                      <option value="REGISTERED">
-                        Registered
-                      </option>
-
-                      <option value="NOT_BOOKED">
-                        Not Booked
-                      </option>
-
-                      <option value="CANCELLED">
-                        Cancelled
-                      </option>
-
+                      <option value="PENDING">Pending</option>
+                      <option value="DECISION_PENDING">Decision Pending</option>
+                      <option value="NEGOTIATION">Negotiation</option>
+                      <option value="BOOKED">Booked</option>
+                      <option value="TOKEN_RECEIVED">Token Received</option>
+                      <option value="LOAN_PROCESS">Loan Process</option>
+                      <option value="REGISTRATION_PENDING">Registration Pending</option>
+                      <option value="REGISTERED">Registered</option>
+                      <option value="NOT_BOOKED">Not Booked</option>
+                      <option value="CANCELLED">Cancelled</option>
                     </select>
-
                   </div>
 
                   {/* REMARK */}
-
                   <div className="form-group full-width">
-
-                    <label>
-                      Remark
-                    </label>
-
+                    <label>Remark</label>
                     <textarea
                       name="remark"
-                      value={
-                        editVisit.remark ||
-                        ""
-                      }
-                      onChange={
-                        handleChange
-                      }
+                      value={editVisit.remark || ""}
+                      onChange={handleChange}
                     />
-
                   </div>
-
                 </div>
 
                 {/* MODAL BUTTONS */}
-
                 <div className="modal-buttons">
-
                   <button
                     className="save-btn"
-                    onClick={
-                      updateVisit
-                    }
+                    onClick={updateVisit}
                   >
                     Save
                   </button>
 
                   <button
                     className="cancel-btn"
-                    onClick={() =>
-                      setShowEditModal(
-                        false
-                      )
-                    }
+                    onClick={() => setShowEditModal(false)}
                   >
                     Cancel
                   </button>
-
                 </div>
-
               </div>
-
             </div>
-
           )}
-
         </div>
-
       </div>
-
     </div>
-
   );
-
 }
