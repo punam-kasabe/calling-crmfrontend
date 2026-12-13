@@ -221,6 +221,46 @@ const handleEdit = (visit) => {
 
   };
 
+ 
+/* =========================================================
+   EXECUTIVE NAME DISPLAY
+========================================================= */
+
+const getExecutiveName = (value) => {
+  if (!value) return "-";
+
+  // Array values
+  if (Array.isArray(value)) {
+    return value.map(item => getExecutiveName(item)).join(", ");
+  }
+
+  // Object values
+  if (typeof value === "object") {
+    if (value.name) return value.name;
+
+    if (value.email) {
+      return getExecutiveName(value.email);
+    }
+
+    if (value._id) {
+      return getExecutiveName(value._id);
+    }
+
+    return "-";
+  }
+
+  // Match email, name or user ID
+  const user = users.find(
+    u =>
+      u.email?.toLowerCase() === String(value).toLowerCase() ||
+      u.name?.toLowerCase() === String(value).toLowerCase() ||
+      u._id === value
+  );
+
+  return user?.name || value;
+};
+
+
   /* =========================================================
    HANDLE CHANGE
 ========================================================= */
@@ -1143,62 +1183,31 @@ const updateVisit = async () => {
 
                       </td>
 
-                      {/* SITE VISIT BY */}
+                   
+{/* SITE VISIT BY */}
 
-                      <td>
+<td>
+  {getExecutiveName(
+    v.site_visit_by ||
+    v.siteVisitBy ||
+    v.site_visit_by_name ||
+    v.siteVisitByName
+  )}
+</td>
 
-                        {(() => {
 
-                          const siteVisitValue =
-                            v.site_visit_by ||
-                            v.siteVisitBy?.email ||
-                            v.siteVisitBy?.name ||
-                            "";
+                      
+{/* CLOSING BY */}
 
-                          const user =
-                            users.find(
-                              u =>
-                                u.email ===
-                                siteVisitValue
-                            );
-
-                          return (
-                            user?.name ||
-                            siteVisitValue ||
-                            "-"
-                          );
-
-                        })()}
-
-                      </td>
-
-                      {/* CLOSING BY */}
-
-                      <td>
-
-                        {(() => {
-
-                          const closingValue =
-                            v.closing_by ||
-                            v.closingExecutive ||
-                            "";
-
-                          const user =
-                            users.find(
-                              u =>
-                                u.email ===
-                                closingValue
-                            );
-
-                          return (
-                            user?.name ||
-                            closingValue ||
-                            "-"
-                          );
-
-                        })()}
-
-                      </td>
+<td>
+  {getExecutiveName(
+    v.closing_by ||
+    v.closingExecutive ||
+    v.closingBy ||
+    v.closing_by_name ||
+    v.closingExecutiveName
+  )}
+</td>
 
                       {/* REMARK */}
 
