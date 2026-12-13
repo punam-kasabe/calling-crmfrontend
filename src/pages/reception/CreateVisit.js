@@ -136,32 +136,7 @@ export default function CreateVisit() {
     regarding: ""
   });
 
-  // =========================================================
-  // FETCH USERS
-  // =========================================================
-
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await axios.get(
-          `${API}/all-users`,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("token")}`
-            }
-          }
-        );
-
-        setUsers(
-          Array.isArray(res.data) ? res.data : []
-        );
-      } catch (err) {
-        console.error("Users Fetch Error:", err);
-      }
-    };
-
-    fetchUsers();
-  }, []);
+  
 
   // =========================================================
   // INPUT CHANGE

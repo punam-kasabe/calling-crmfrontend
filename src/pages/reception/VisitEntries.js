@@ -222,6 +222,7 @@ const handleEdit = (visit) => {
   };
 
  
+
 /* =========================================================
    EXECUTIVE NAME DISPLAY
 ========================================================= */
@@ -229,12 +230,15 @@ const handleEdit = (visit) => {
 const getExecutiveName = (value) => {
   if (!value) return "-";
 
-  // Array values
+  // Multiple users
   if (Array.isArray(value)) {
-    return value.map(item => getExecutiveName(item)).join(", ");
+    return value
+      .map((item) => getExecutiveName(item))
+      .filter(Boolean)
+      .join(", ");
   }
 
-  // Object values
+  // Object value
   if (typeof value === "object") {
     if (value.name) return value.name;
 
@@ -243,21 +247,22 @@ const getExecutiveName = (value) => {
     }
 
     if (value._id) {
-      return getExecutiveName(value._id);
+      return getExecutiveName(String(value._id));
     }
 
     return "-";
   }
 
-  // Match email, name or user ID
-  const user = users.find(
-    u =>
-      u.email?.toLowerCase() === String(value).toLowerCase() ||
-      u.name?.toLowerCase() === String(value).toLowerCase() ||
-      u._id === value
-  );
+  const searchValue = String(value).trim().toLowerCase();
 
-  return user?.name || value;
+  // Match email, name or ID
+  const user = users.find((u) => (
+    String(u.email || "").trim().toLowerCase() === searchValue ||
+    String(u.name || "").trim().toLowerCase() === searchValue ||
+    String(u._id || "") === String(value)
+  ));
+
+  return user?.name || String(value);
 };
 
 
@@ -1127,61 +1132,27 @@ const updateVisit = async () => {
 
                       </td>
 
-                      {/* CALLING BY */}
+                   
+{/* SITE VISIT BY */}
+<td>
+  {getExecutiveName(
+    v.site_visit_by ||
+    v.siteVisitBy ||
+    v.site_visit_by_name ||
+    v.siteVisitByName
+  )}
+</td>
 
-                      <td>
-
-                        {Array.isArray(
-                          v.calling_by
-                        )
-                          ? v.calling_by.join(
-                              ", "
-                            )
-                          : v.assignedTo ||
-                            v.calling_by ||
-                            "-"}
-
-                      </td>
-
-                      {/* ATTENDING */}
-
-                      <td>
-
-                        {Array.isArray(
-                          v.attended_by
-                        )
-
-                          ? v.attended_by
-                              .map(
-                                email => {
-
-                                  const user =
-                                    users.find(
-                                      u =>
-                                        u.email ===
-                                        email
-                                    );
-
-                                  return (
-                                    user?.name ||
-                                    email
-                                  );
-
-                                }
-                              )
-                              .join(
-                                ", "
-                              )
-
-                          : (
-                              v.attendedManager?.name ||
-                              v.attendedManager?.email ||
-                              v.assigned_manager ||
-                              v.attended_by ||
-                              "-"
-                            )}
-
-                      </td>
+{/* CLOSING BY */}
+<td>
+  {getExecutiveName(
+    v.closing_by ||
+    v.closingExecutive ||
+    v.closingBy ||
+    v.closing_by_name ||
+    v.closingExecutiveName
+  )}
+</td>
 
                    
 {/* SITE VISIT BY */}
