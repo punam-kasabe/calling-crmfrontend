@@ -245,8 +245,15 @@ export default function CreateVisit() {
       return;
     }
 
-    
-   
+    if (!form.project) {
+      alert("Please select Interested Project");
+      return;
+    }
+
+    if (form.site_visit_by.length === 0) {
+      alert("Please select Site Visit By Executive");
+      return;
+    }
 
     setLoading(true);
 
@@ -402,7 +409,7 @@ export default function CreateVisit() {
                   name="project"
                   value={form.project}
                   onChange={handleChange}
-                  required
+                  
                 >
                   <option value="">Select Project</option>
                   <option value="99villa">99villa</option>
