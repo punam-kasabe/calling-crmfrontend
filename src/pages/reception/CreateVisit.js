@@ -245,15 +245,8 @@ export default function CreateVisit() {
       return;
     }
 
-    if (!form.project) {
-      alert("Please select Interested Project");
-      return;
-    }
-
-    if (form.site_visit_by.length === 0) {
-      alert("Please select Site Visit By Executive");
-      return;
-    }
+    
+   
 
     setLoading(true);
 
