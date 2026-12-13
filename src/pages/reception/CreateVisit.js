@@ -6,30 +6,6 @@ import "../../styles/createvisit.css";
 
 const API = "https://calling-crm-backend-7w52.onrender.com/api";
 
-const executivesList = [
-  "Vrushali",
-  "Manisha",
-  "Jyoti",
-  "Nirali",
-  "Shirisha",
-  "Rakhi",
-  "Harsh",
-  "Patham",
-  "Siddhesh",
-  "Yash",
-  "Chaitanya",
-  "Avdhut"
-];
-
-const siteVisitExecutives = [
-  { name: "Harsh", email: "harsh@zaminwale.com" },
-  { name: "Siddhesh", email: "siddhesh@zaminwale.com" },
-  { name: "Chaitanya", email: "chaitanya@zaminwale.com" },
-  { name: "Yash", email: "yash@zaminwale.com" },
-  { name: "Sushant", email: "sushant@zaminwale.com" },
-  { name: "Omi", email: "omi@zaminwale.com" }
-];
-
 // =========================================================
 // REUSABLE MULTI SELECT
 // =========================================================
@@ -39,7 +15,8 @@ function MultiSelect({
   options = [],
   value = [],
   onChange,
-  placeholder = "Select Users"
+  placeholder = "Select Users",
+  disabled = false
 }) {
   const [open, setOpen] = useState(false);
 
@@ -51,7 +28,9 @@ function MultiSelect({
 
   const toggleValue = (selectedValue) => {
     if (safeValue.includes(selectedValue)) {
-      onChange(safeValue.filter((item) => item !== selectedValue));
+      onChange(
+        safeValue.filter((item) => item !== selectedValue)
+      );
     } else {
       onChange([...safeValue, selectedValue]);
     }
@@ -65,6 +44,7 @@ function MultiSelect({
         <button
           type="button"
           className="visit-multiselect-trigger"
+          disabled={disabled}
           onClick={() => setOpen((prev) => !prev)}
         >
           <span>
@@ -76,7 +56,7 @@ function MultiSelect({
           <span>{open ? "▲" : "▼"}</span>
         </button>
 
-        {open && (
+        {open && !disabled && (
           <div className="visit-multiselect-options">
             {options.length > 0 ? (
               options.map((item) => (
@@ -118,6 +98,7 @@ function MultiSelect({
 export default function CreateVisit() {
   const [isOpen, setIsOpen] = useState(true);
   const [loading, setLoading] = useState(false);
+
   const [users, setUsers] = useState([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [usersError, setUsersError] = useState("");
@@ -139,30 +120,35 @@ export default function CreateVisit() {
   });
 
   // =========================================================
-  // FETCH ALL USERS
+  // FETCH USERS FROM MONGODB
   // =========================================================
 
   useEffect(() => {
     let mounted = true;
 
     const fetchUsers = async () => {
-      setUsersLoading(true);
-      setUsersError("");
-
       try {
+        setUsersLoading(true);
+        setUsersError("");
+
         const token = localStorage.getItem("token");
 
         if (!token) {
-          throw new Error("Login token not found. Please login again.");
+          throw new Error(
+            "Login token not found. Please login again."
+          );
         }
 
-        const response = await axios.get(`${API}/all-users`, {
-          headers: {
-            Authorization: `Bearer ${token}`
+        const response = await axios.get(
+          `${API}/all-users`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
           }
-        });
+        );
 
-        console.log("ALL USERS API RESPONSE:", response.data);
+        console.log("ALL USERS RESPONSE:", response.data);
 
         const userList = Array.isArray(response.data)
           ? response.data
@@ -170,14 +156,15 @@ export default function CreateVisit() {
             ? response.data.users
             : [];
 
-        // Remove invalid and duplicate users
         const uniqueUsers = [];
         const seenEmails = new Set();
 
         userList.forEach((user) => {
           if (!user || !user.email) return;
 
-          const email = String(user.email).trim().toLowerCase();
+          const email = String(user.email)
+            .trim()
+            .toLowerCase();
 
           if (!email || seenEmails.has(email)) return;
 
@@ -186,17 +173,19 @@ export default function CreateVisit() {
           uniqueUsers.push({
             ...user,
             email,
-            name: user.name || user.email
+            name: user.name || email
           });
         });
 
-        console.log("USERS AVAILABLE:", uniqueUsers);
+        console.log("MONGODB USERS:", uniqueUsers);
 
         if (mounted) {
           setUsers(uniqueUsers);
 
           if (uniqueUsers.length === 0) {
-            setUsersError("No users found in All Users API.");
+            setUsersError(
+              "No users found in MongoDB."
+            );
           }
         }
       } catch (error) {
@@ -208,6 +197,7 @@ export default function CreateVisit() {
 
         if (mounted) {
           setUsers([]);
+
           setUsersError(
             error.response?.data?.message ||
             error.message ||
@@ -229,6 +219,20 @@ export default function CreateVisit() {
   }, []);
 
   // =========================================================
+  // ALL FOUR DROPDOWNS FROM SAME MONGODB USER LIST
+  // =========================================================
+
+  const mongoUserOptions = users.map((user) => ({
+    label: user.name || user.email,
+    value: user.email
+  }));
+
+  const callingOptions = mongoUserOptions;
+  const attendingOptions = mongoUserOptions;
+  const siteVisitOptions = mongoUserOptions;
+  const closingOptions = mongoUserOptions;
+
+  // =========================================================
   // INPUT CHANGE
   // =========================================================
 
@@ -240,34 +244,6 @@ export default function CreateVisit() {
       [name]: value
     }));
   };
-
-  // =========================================================
-  // USER OPTIONS
-  // =========================================================
-
-  const callingOptions = executivesList.map((name) => ({
-    label: name,
-    value: name
-  }));
-
-  const attendingOptions = users
-    .filter((user) => user.email)
-    .map((user) => ({
-      label: user.name || user.email,
-      value: user.email
-    }));
-
-  const closingOptions = users
-    .filter((user) => user.email)
-    .map((user) => ({
-      label: user.name || user.email,
-      value: user.email
-    }));
-
-  const siteVisitOptions = siteVisitExecutives.map((user) => ({
-    label: user.name,
-    value: user.email
-  }));
 
   // =========================================================
   // RESET FORM
@@ -300,13 +276,25 @@ export default function CreateVisit() {
 
     if (loading) return;
 
+    if (!form.clientName.trim() || !form.mobile.trim()) {
+      alert("Client Name and Mobile are required.");
+      return;
+    }
+
+    if (!form.clientType) {
+      alert("Please select Client Type.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const token = localStorage.getItem("token");
 
       if (!token) {
-        throw new Error("Login token not found. Please login again.");
+        throw new Error(
+          "Login token not found. Please login again."
+        );
       }
 
       const payload = {
@@ -316,11 +304,12 @@ export default function CreateVisit() {
         clientName: form.clientName.trim(),
         mobile: form.mobile.trim(),
 
-        // Selected Client Type remains unchanged
+        // Keep exact selected Client Type
         clientType: form.clientType,
 
         project: form.project,
 
+        // All four fields contain MongoDB user emails
         calling_by: form.calling_by,
         attended_by: form.attended_by,
         site_visit_by: form.site_visit_by,
@@ -335,7 +324,7 @@ export default function CreateVisit() {
 
       console.log("CREATE VISIT PAYLOAD:", payload);
 
-      await axios.post(
+      const response = await axios.post(
         `${API}/create-visit`,
         payload,
         {
@@ -344,6 +333,8 @@ export default function CreateVisit() {
           }
         }
       );
+
+      console.log("VISIT CREATED:", response.data);
 
       alert("Visit Created Successfully!");
 
@@ -360,7 +351,6 @@ export default function CreateVisit() {
         err.message ||
         "Error Creating Visit"
       );
-
     } finally {
       setLoading(false);
     }
@@ -389,7 +379,9 @@ export default function CreateVisit() {
 
             <div className="visit-header">
               <h1>Create Visit</h1>
-              <p>Add client visit and executive details</p>
+              <p>
+                Add client visit and executive details
+              </p>
             </div>
 
             <form
@@ -460,7 +452,10 @@ export default function CreateVisit() {
                   value={form.clientType}
                   onChange={handleChange}
                 >
-                  <option value="">Select Client Type</option>
+                  <option value="">
+                    Select Client Type
+                  </option>
+
                   <option value="New">New</option>
                   <option value="Old">Old</option>
                   <option value="Other">Other</option>
@@ -477,7 +472,10 @@ export default function CreateVisit() {
                   value={form.project}
                   onChange={handleChange}
                 >
-                  <option value="">Select Project</option>
+                  <option value="">
+                    Select Project
+                  </option>
+
                   <option value="99villa">99villa</option>
                   <option value="Karjat">Karjat</option>
                   <option value="Alibaug Plot">Alibaug</option>
@@ -505,7 +503,12 @@ export default function CreateVisit() {
                     calling_by: value
                   }))
                 }
-                placeholder="Select Calling Executives"
+                placeholder={
+                  usersLoading
+                    ? "Loading Users..."
+                    : "Select Calling Executives"
+                }
+                disabled={usersLoading || !!usersError}
               />
 
               {/* ATTENDING BY */}
@@ -525,6 +528,7 @@ export default function CreateVisit() {
                     ? "Loading Users..."
                     : "Select Attending Users"
                 }
+                disabled={usersLoading || !!usersError}
               />
 
               {/* SITE VISIT BY */}
@@ -539,7 +543,12 @@ export default function CreateVisit() {
                     site_visit_by: value
                   }))
                 }
-                placeholder="Select Site Visit Executives"
+                placeholder={
+                  usersLoading
+                    ? "Loading Users..."
+                    : "Select Site Visit Executives"
+                }
+                disabled={usersLoading || !!usersError}
               />
 
               {/* CLOSING BY */}
@@ -559,10 +568,16 @@ export default function CreateVisit() {
                     ? "Loading Users..."
                     : "Select Closing Users"
                 }
+                disabled={usersLoading || !!usersError}
               />
 
               {usersError && (
-                <p style={{ color: "red", fontSize: "13px" }}>
+                <p
+                  style={{
+                    color: "red",
+                    fontSize: "13px"
+                  }}
+                >
                   Users Loading Error: {usersError}
                 </p>
               )}
@@ -616,7 +631,7 @@ export default function CreateVisit() {
                 <button
                   type="submit"
                   className="save-btn"
-                  disabled={loading}
+                  disabled={loading || usersLoading}
                 >
                   {loading ? "Saving..." : "Save Visit"}
                 </button>
