@@ -410,75 +410,81 @@ export default function VisitEntries() {
      EXPORT EXCEL
   ========================================================= */
 
-  const exportToExcel = () => {
-    if (!filteredVisits.length) {
-      alert("No visit entries available to export.");
-      return;
-    }
+const exportToExcel = () => {
+  if (!filteredVisits.length) {
+    alert("No filtered visit entries available to export.");
+    return;
+  }
 
-    const excelData = filteredVisits.map((v, index) => ({
-      "Sr No": index + 1,
-      "Client Name": v.clientName || v.name || "-",
-      "Mobile": v.mobile || v.phone || "-",
-      "Project": v.project || "-",
-      "Client Type": v.clientType || "New",
-      "Calling By": getExecutiveName(
-        v.calling_by || v.assignedTo || v.assigned_to
-      ),
-      "Attending": getExecutiveName(v.attended_by),
-      "Site Visit By": getExecutiveName(
-        v.site_visit_by ||
-        v.siteVisitBy ||
-        v.site_visit_by_name ||
-        v.siteVisitByName
-      ),
-      "Closing By": getExecutiveName(
-        v.closing_by ||
-        v.closingExecutive ||
-        v.closingBy ||
-        v.closing_by_name ||
-        v.closingExecutiveName
-      ),
-      "Remark": v.remark || "-",
-      "Visit Date": v.visitDate
-        ? new Date(v.visitDate).toLocaleDateString("en-GB")
-        : "-",
-      "Created Date": v.createdAt || v.created_date
-        ? new Date(
-            v.createdAt || v.created_date
-          ).toLocaleDateString("en-GB")
-        : "-"
-    }));
+  const excelData = filteredVisits.map((v, index) => ({
+    "Sr No": index + 1,
+    "Client Name": v.clientName || v.name || "-",
+    "Mobile": v.mobile || v.phone || "-",
+    "Project": v.project || "-",
+    "Client Type": v.clientType || "New",
 
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
-    const workbook = XLSX.utils.book_new();
+    "Calling By": getExecutiveName(
+      v.calling_by || v.assignedTo || v.assigned_to
+    ),
 
-    XLSX.utils.book_append_sheet(
-      workbook,
-      worksheet,
-      "Visit Entries"
-    );
+    "Attending": getExecutiveName(v.attended_by),
 
-    worksheet["!cols"] = [
-      { wch: 8 },
-      { wch: 28 },
-      { wch: 15 },
-      { wch: 18 },
-      { wch: 15 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 25 },
-      { wch: 40 },
-      { wch: 15 },
-      { wch: 15 }
-    ];
+    "Site Visit By": getExecutiveName(
+      v.site_visit_by ||
+      v.siteVisitBy ||
+      v.site_visit_by_name ||
+      v.siteVisitByName
+    ),
 
-    XLSX.writeFile(
-      workbook,
-      `Visit_Entries_${new Date().toISOString().split("T")[0]}.xlsx`
-    );
-  };
+    "Closing By": getExecutiveName(
+      v.closing_by ||
+      v.closingExecutive ||
+      v.closingBy ||
+      v.closing_by_name ||
+      v.closingExecutiveName
+    ),
+
+    "Remark": v.remark || "-",
+
+    "Visit Date": v.visitDate
+      ? new Date(v.visitDate).toLocaleDateString("en-GB")
+      : "-",
+
+    "Created Date": v.createdAt || v.created_date
+      ? new Date(v.createdAt || v.created_date).toLocaleDateString("en-GB")
+      : "-"
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet(excelData);
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Filtered Visits"
+  );
+
+  worksheet["!cols"] = [
+    { wch: 8 },
+    { wch: 28 },
+    { wch: 15 },
+    { wch: 18 },
+    { wch: 15 },
+    { wch: 25 },
+    { wch: 25 },
+    { wch: 25 },
+    { wch: 25 },
+    { wch: 40 },
+    { wch: 15 },
+    { wch: 15 }
+  ];
+
+  const fileName = `Visit_Entries_Filtered_${new Date()
+    .toISOString()
+    .split("T")[0]}.xlsx`;
+
+  XLSX.writeFile(workbook, fileName);
+};
 
   /* =========================================================
      EXECUTIVE DROPDOWN OPTIONS
