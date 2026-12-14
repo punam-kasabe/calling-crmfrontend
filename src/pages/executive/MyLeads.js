@@ -163,7 +163,8 @@ const projectOptions = [
   "Mahamumbai Phase 2",
   "Panvel (99Villa)",
   "THANE...( VIRENDRAA)",
-  "Thane"
+  "Thane",
+   "Pen"
 ];
 
 const statusOptions = [
@@ -1334,8 +1335,7 @@ const handleCardClick = (status) => {
       { value: "7912", label: "Maha-Mumbaai" },
       { value: "7929", label: "THANE...( VIRENDRAA)" },
       { value: "7941", label: "Gudipadwa plot in 5 Lacs." },
-      { value: "7941", label: "Gudipadwa plot in 5 Lacs." },
-{ value: "Pen", label: "Pen" },
+      { value: "Pen", label: "Pen" },
     ]}
 
     isSearchable
