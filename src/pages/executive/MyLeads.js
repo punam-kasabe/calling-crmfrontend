@@ -1319,7 +1319,7 @@ const handleCardClick = (status) => {
        { value: "Mahamumbai", label: "Mahamumbai" },
       { value: "6975", label: "Mahamumbai Phase 2" },
       { value: "7142", label: "Thane (Nitesh)" },
-      { value: "6674", label: "Panvel (99Villa)" },
+      { value: "6674", label: "Panvel (99Villa)" },      
       { value: "6673", label: "Thane (Virendra)" },
       { value: "7517", label: "Affordable life" },
       { value: "7514", label: "99villa." },
@@ -1334,6 +1334,8 @@ const handleCardClick = (status) => {
       { value: "7912", label: "Maha-Mumbaai" },
       { value: "7929", label: "THANE...( VIRENDRAA)" },
       { value: "7941", label: "Gudipadwa plot in 5 Lacs." },
+      { value: "7941", label: "Gudipadwa plot in 5 Lacs." },
+{ value: "Pen", label: "Pen" },
     ]}
 
     isSearchable
