@@ -15,12 +15,10 @@ export default function VisitEntries() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [users, setUsers] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
-
   const entriesPerPage = 30;
-
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-
+  const [clientTypeFilter, setClientTypeFilter] = useState("All");
   const [editVisit, setEditVisit] = useState({
     _id: "",
     clientName: "",
@@ -355,38 +353,43 @@ export default function VisitEntries() {
     }
   };
 
-  /* =========================================================
-     DATE FILTER
-  ========================================================= */
-
   const filteredVisits = visits.filter((v) => {
-    if (!startDate && !endDate) return true;
+  // CLIENT TYPE FILTER
+  if (
+    clientTypeFilter !== "All" &&
+    (v.clientType || "New") !== clientTypeFilter
+  ) {
+    return false;
+  }
 
-    const visitDate =
-      v.visitDate ||
-      v.createdAt ||
-      v.created_date;
+  // DATE FILTER
+  if (!startDate && !endDate) return true;
 
-    if (!visitDate) return false;
+  const visitDate =
+    v.visitDate ||
+    v.createdAt ||
+    v.created_date;
 
-    const date = new Date(visitDate);
+  if (!visitDate) return false;
 
-    if (startDate) {
-      const start = new Date(startDate);
-      start.setHours(0, 0, 0, 0);
+  const date = new Date(visitDate);
 
-      if (date < start) return false;
-    }
+  if (startDate) {
+    const start = new Date(startDate);
+    start.setHours(0, 0, 0, 0);
 
-    if (endDate) {
-      const end = new Date(endDate);
-      end.setHours(23, 59, 59, 999);
+    if (date < start) return false;
+  }
 
-      if (date > end) return false;
-    }
+  if (endDate) {
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
 
-    return true;
-  });
+    if (date > end) return false;
+  }
+
+  return true;
+});
 
   /* =========================================================
      PAGINATION
@@ -516,6 +519,25 @@ export default function VisitEntries() {
               📊 Export Excel
             </button>
           </div>
+
+         {/* CLIENT TYPE FILTER */}
+
+<div className="client-type-filter">
+  <label>Client Type</label>
+
+  <select
+    value={clientTypeFilter}
+    onChange={(e) => {
+      setClientTypeFilter(e.target.value);
+      setCurrentPage(1);
+    }}
+  >
+    <option value="All">All Clients</option>
+    <option value="New">New Client</option>
+    <option value="Old">Old Client</option>
+    <option value="Other">Other</option>
+  </select>
+</div>
 
           {/* DATE FILTER */}
           <div className="date-filter-area">
