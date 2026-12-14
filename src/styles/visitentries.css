@@ -1,679 +1,98 @@
-/* ==========================================
-   PAGE
-========================================== */
-
-.reception-page{
-    width:100%;
-    padding:25px;
-    box-sizing:border-box;
-}
-
-.reception-page h1{
-    margin-bottom:25px;
-    font-size:34px;
-    font-weight:700;
-    color:#222;
-}
-
-
-/* ==========================================
-SEARCH
-========================================== */
-
-.search-area{
-    display:flex;
-    gap:12px;
-    align-items:flex-start;
-    flex-wrap:wrap;
-    margin-bottom:25px;
-}
-
-.search-box{
-    width:360px;
-    position:relative;
-}
-
-.search-box input{
-    width:100%;
-    height:46px;
-    padding:0 15px;
-    border-radius:8px;
-    border:1px solid #ddd;
-    outline:none;
-    font-size:14px;
-    transition:.3s;
-}
-
-.search-box input:focus{
-    border-color:#6c4cff;
-    box-shadow:0 0 6px rgba(108,76,255,.25);
-}
-
-.search-btn,
-.reset-btn{
-
-    height:46px;
-    border:none;
-    color:#fff;
-    padding:0 22px;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:600;
-}
-
-.search-btn{
-
-    background:#6c4cff;
-
-}
-
-.search-btn:hover{
-
-    background:#5234ea;
-
-}
-
-.reset-btn{
-
-    background:#ff5252;
-
-}
-
-.reset-btn:hover{
-
-    background:#e53935;
-
-}
-
-
-/* ==========================================
-Suggestions
-========================================== */
-
-.search-suggestions{
-
-    position:absolute;
-    top:50px;
-    left:0;
-    width:100%;
-    background:#fff;
-    border-radius:8px;
-    border:1px solid #ddd;
-    box-shadow:0 8px 20px rgba(0,0,0,.12);
-    z-index:999;
-    overflow:hidden;
-    max-height:250px;
-    overflow-y:auto;
-
-}
-
-.suggestion-item{
-
-    padding:10px 15px;
-    cursor:pointer;
-    transition:.3s;
-
-}
-
-.suggestion-item:hover{
-
-    background:#f7f4ff;
-
-}
-
-.s-name{
-
-    font-weight:600;
-    color:#222;
-
-}
-
-.s-phone{
-
-    font-size:12px;
-    color:#777;
-
-}
-
-
-/* ==========================================
-TABLE
-========================================== */
-
-.visit-table{
-
-    width:100%;
-    border-collapse:collapse;
-    background:#fff;
-    border-radius:12px;
-    overflow:hidden;
-    box-shadow:0 6px 20px rgba(0,0,0,.08);
-
-}
-
-.visit-table thead{
-
-    background:#6c4cff;
-
-}
-
-.visit-table th{
-
-    color:#fff;
-    padding:14px;
-    text-align:center;
-    font-size:14px;
-
-}
-
-.visit-table td{
-
-    padding:13px;
-    text-align:center;
-    border-bottom:1px solid #eee;
-    font-size:14px;
-
-}
-
-.visit-table tbody tr:hover{
-
-    background:#faf9ff;
-
-}
-
-
-/* ==========================================
-Status
-========================================== */
-
-.status{
-
-    display:inline-block;
-    padding:6px 15px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:600;
-
-}
-
-.inoffice{
-
-    background:#e3f2fd;
-    color:#1976d2;
-
-}
-
-.done{
-
-    background:#d9f8df;
-    color:#2e7d32;
-
-}
-
-.follow{
-
-    background:#fff8d8;
-    color:#b28704;
-
-}
-
-.booked{
-
-    background:#dff7e6;
-    color:#198754;
-
-}
-
-
-/* ==========================================
-Booking
-========================================== */
-
-.booking{
-
-    display:inline-block;
-    padding:6px 15px;
-    border-radius:20px;
-    font-size:12px;
-    font-weight:600;
-
-}
-
-.pending{
-
-    background:#fff2cf;
-    color:#c78500;
-
-}
-
-.notbooked{
-
-    background:#ffe5e5;
-    color:#d60028;
-
-}
-
-
-/* ======================================
-   REMARK COLUMN
-====================================== */
-
-.remark-cell {
-    width: 280px;
-    min-width: 280px;
-    max-width: 280px;
-
-    white-space: normal;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-
-    line-height: 22px;
-    text-align: left;
-}
-
-/* ==========================================
-BUTTON
-========================================== */
-
-.edit-btn{
-
-    background:#16a34a;
-    color:#fff;
-    border:none;
-    padding:8px 20px;
-    border-radius:7px;
-    cursor:pointer;
-    font-weight:600;
-    transition:.3s;
-
-}
-
-.edit-btn:hover{
-
-    background:#12863d;
-
-}
-
-
-/* ==========================================
-MODAL
-========================================== */
-
-.modal-overlay{
-
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.45);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:99999;
-
-}
-
-.edit-modal{
-
-    width:950px;
-    max-width:95%;
-    background:#fff;
-    border-radius:14px;
-    padding:25px;
-    max-height:92vh;
-    overflow-y:auto;
-
-}
-
-.edit-modal h2{
-
-    margin-bottom:20px;
-
-}
-
-
-/* ==========================================
-FORM GRID
-========================================== */
-
-.modal-form{
-
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:18px;
-
-}
-
-.form-group{
-
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-
-}
-
-.form-group label{
-
-    font-weight:600;
-    color:#444;
-
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea{
-
-    width:100%;
-    border:1px solid #ddd;
-    border-radius:8px;
-    padding:11px;
-    font-size:14px;
-    outline:none;
-    transition:.3s;
-    box-sizing:border-box;
-
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus{
-
-    border-color:#6c4cff;
-    box-shadow:0 0 5px rgba(108,76,255,.2);
-
-}
-
-.form-group textarea{
-
-    resize:vertical;
-    min-height:120px;
-
-}
-
-
-/* ==========================================
-FULL WIDTH
-========================================== */
-
-.full-width{
-
-    grid-column:1 / -1;
-
-}
-
-
-/* ==========================================
-BUTTONS
-========================================== */
-
-.modal-buttons{
-
-    display:flex;
-    justify-content:flex-end;
-    gap:10px;
-    margin-top:20px;
-
-}
-
-.save-btn{
-
-    background:#16a34a;
-    color:#fff;
-    border:none;
-    padding:11px 26px;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:600;
-
-}
-
-.save-btn:hover{
-
-    background:#13813d;
-
-}
-
-.cancel-btn{
-
-    background:#ef4444;
-    color:#fff;
-    border:none;
-    padding:11px 26px;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:600;
-
-}
-
-.cancel-btn:hover{
-
-    background:#dc2626;
-
-}
-
-
-/* ==========================================
-Scrollbar
-========================================== */
-
-.edit-modal::-webkit-scrollbar{
-
-    width:8px;
-
-}
-
-.edit-modal::-webkit-scrollbar-thumb{
-
-    background:#c9c9c9;
-    border-radius:10px;
-
-}
-
-
-/* ==========================================
-Responsive
-========================================== */
-
-@media(max-width:900px){
-
-.search-area{
-
-flex-direction:column;
-
-}
-
-.search-box{
-
-width:100%;
-
-}
-
-.search-btn,
-.reset-btn{
-
-width:100%;
-
-}
-
-.visit-table{
-
-display:block;
-overflow-x:auto;
-white-space:nowrap;
-
-}
-
-.edit-modal{
-
-width:96%;
-padding:20px;
-
-}
-
-.modal-form{
-
-grid-template-columns:1fr;
-
-}
-
-.full-width{
-
-grid-column:auto;
-
-}
-
-.modal-buttons{
-
-flex-direction:column;
-
-}
-
-.save-btn,
-.cancel-btn{
-
-width:100%;
-
-}
-
-}
-.date-filter-bar{
-display:flex;
-gap:10px;
-margin-bottom:20px;
-align-items:center;
-flex-wrap:wrap;
-
-}
-
-.date-filter-bar select,
-.date-filter-bar input{
-padding:10px;
-border-radius:8px;
-border:1px solid #ddd;
-min-width:170px;
-}
 
 /* =========================================================
-   VISIT HEADER
-   ========================================================= */
+   VISIT ENTRIES - MAIN LAYOUT
+========================================================= */
+
+.reception-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #f5f6fa;
+  overflow-x: hidden;
+  font-family: Arial, sans-serif;
+}
 
 .visit-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  width: 100%;
-  margin-bottom: 20px;
+  gap: 15px;
+  margin-bottom: 22px;
 }
 
 .visit-header h1 {
   margin: 0;
-}
-
-
-/* =========================================================
-   EXPORT EXCEL BUTTON
-   ========================================================= */
-
-.export-excel-btn {
-  height: 42px;
-
-  padding: 0 18px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid #b7dec9;
-  border-radius: 9px;
-
-  background: #ecfdf3;
-  color: #147a56;
-
-  font-size: 13px;
+  color: #252525;
+  font-size: 26px;
   font-weight: 700;
-
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.export-excel-btn:hover {
-  background: #dff8eb;
-  border-color: #8fcfb0;
-
-  transform: translateY(-1px);
-
-  box-shadow:
-    0 5px 15px rgba(20, 122, 86, 0.12);
-}
-
-.export-excel-btn:active {
-  transform: translateY(0);
-}
-
-
-/* =========================================================
-   MOBILE
-   ========================================================= */
-
-@media (max-width: 768px) {
-
-  .visit-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-  }
-
-  .export-excel-btn {
-    width: 100%;
-  }
-
 }
 
 /* =========================================================
-   VISIT ENTRIES PAGINATION
+   EXPORT BUTTON
 ========================================================= */
 
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin: 20px 0 10px;
-}
-
-.pagination-btn {
-  padding: 9px 18px;
+.export-excel-btn {
   border: none;
-  border-radius: 6px;
-  background: #2563eb;
-  color: #ffffff;
+  outline: none;
+  background: #16834a;
+  color: #fff;
+  padding: 11px 18px;
+  border-radius: 7px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: 0.2s ease;
+  white-space: nowrap;
 }
 
-.pagination-btn:hover:not(:disabled) {
-  background: #1d4ed8;
+.export-excel-btn:hover {
+  background: #10683a;
+  transform: translateY(-1px);
 }
 
-.pagination-btn:disabled {
-  background: #cbd5e1;
-  color: #64748b;
-  cursor: not-allowed;
+/* =========================================================
+   CLIENT TYPE FILTER
+========================================================= */
+
+.client-type-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 15px 18px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
 }
 
-.pagination-info {
+.client-type-filter label {
+  color: #333;
   font-size: 14px;
-  font-weight: 600;
-  color: #334155;
-  min-width: 100px;
-  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
 }
+
+.client-type-filter select {
+  width: 220px;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d4d7dd;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.client-type-filter select:focus {
+  border-color: #b10432;
+  box-shadow: 0 0 0 2px rgba(177, 4, 50, 0.1);
+}
+
 /* =========================================================
    DATE FILTER
 ========================================================= */
@@ -681,58 +100,296 @@ min-width:170px;
 .date-filter-area {
   display: flex;
   align-items: flex-end;
+  flex-wrap: wrap;
   gap: 15px;
-  margin: 15px 0 18px 0;
-  padding: 15px 18px;
-  background: #ffffff;
-  border-radius: 10px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  background: #fff;
   border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
 }
 
 .date-filter-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .date-filter-group label {
+  color: #444;
   font-size: 13px;
-  font-weight: 600;
-  color: #374151;
+  font-weight: 700;
 }
 
 .date-filter-group input {
-  height: 40px;
-  min-width: 170px;
+  width: 190px;
+  height: 39px;
   padding: 0 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 7px;
-  background: #ffffff;
-  font-size: 14px;
-  color: #111827;
+  border: 1px solid #d4d7dd;
+  border-radius: 6px;
   outline: none;
+  color: #333;
+  background: #fff;
+  font-size: 13px;
+  box-sizing: border-box;
 }
 
 .date-filter-group input:focus {
-  border-color: #2563eb;
+  border-color: #b10432;
+  box-shadow: 0 0 0 2px rgba(177, 4, 50, 0.1);
 }
 
 .date-reset-btn {
-  height: 40px;
+  height: 39px;
   padding: 0 18px;
   border: none;
-  border-radius: 7px;
-  background: #6b7280;
-  color: #ffffff;
-  font-size: 14px;
+  border-radius: 6px;
+  background: #555;
+  color: #fff;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .date-reset-btn:hover {
-  opacity: 0.9;
+  background: #333;
 }
 
+/* =========================================================
+   SEARCH AREA
+========================================================= */
+
+.search-area {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
+}
+
+.search-box {
+  position: relative;
+  width: 340px;
+  max-width: 100%;
+}
+
+.search-box input {
+  width: 100%;
+  height: 41px;
+  padding: 0 13px;
+  border: 1px solid #d4d7dd;
+  border-radius: 6px;
+  outline: none;
+  font-size: 13px;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.search-box input:focus {
+  border-color: #b10432;
+  box-shadow: 0 0 0 2px rgba(177, 4, 50, 0.1);
+}
+
+.search-btn,
+.reset-btn {
+  height: 41px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.search-btn {
+  background: #b10432;
+}
+
+.search-btn:hover {
+  background: #850026;
+}
+
+.reset-btn {
+  background: #555;
+}
+
+.reset-btn:hover {
+  background: #333;
+}
+
+/* =========================================================
+   SEARCH SUGGESTIONS
+========================================================= */
+
+.search-suggestions {
+  position: absolute;
+  top: 45px;
+  left: 0;
+  width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.13);
+  z-index: 1000;
+}
+
+.suggestion-item {
+  padding: 11px 13px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:hover {
+  background: #fff1f4;
+}
+
+.s-name {
+  color: #222;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.s-phone {
+  margin-top: 4px;
+  color: #777;
+  font-size: 12px;
+}
+
+/* =========================================================
+   VISIT TABLE
+========================================================= */
+
+.visit-table {
+  width: 100%;
+  min-width: 1150px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.visit-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 13px 12px;
+  background: #540f0e;
+  color: #fff;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.visit-table tbody td {
+  padding: 12px;
+  color: #333;
+  font-size: 12px;
+  border-bottom: 1px solid #eee;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.visit-table tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.visit-table tbody tr:hover {
+  background: #fff1f4;
+}
+
+.visit-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.visit-table td:nth-child(1) {
+  min-width: 130px;
+  font-weight: 600;
+}
+
+.visit-table td:nth-child(2) {
+  min-width: 110px;
+  white-space: nowrap;
+}
+
+.visit-table td:nth-child(3) {
+  min-width: 110px;
+}
+
+.visit-table td:nth-child(4) {
+  min-width: 115px;
+  white-space: nowrap;
+}
+
+.visit-table td:nth-child(5),
+.visit-table td:nth-child(6),
+.visit-table td:nth-child(7),
+.visit-table td:nth-child(8) {
+  min-width: 120px;
+}
+
+.visit-table td:nth-child(9) {
+  min-width: 180px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+.visit-table td:nth-child(10),
+.visit-table td:nth-child(11) {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   REMARK
+========================================================= */
+
+.remark-cell {
+  max-width: 260px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #555;
+}
+
+/* =========================================================
+   EDIT BUTTON
+========================================================= */
+
+.edit-btn {
+  padding: 7px 15px;
+  border: none;
+  border-radius: 5px;
+  background: #b10432;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.edit-btn:hover {
+  background: #850026;
+}
 
 /* =========================================================
    PAGINATION
@@ -743,27 +400,327 @@ min-width:170px;
   justify-content: center;
   align-items: center;
   gap: 18px;
-  margin: 20px 0;
+  margin: 22px 0 10px;
 }
 
 .pagination-btn {
-  padding: 9px 18px;
+  min-width: 95px;
+  padding: 9px 16px;
   border: none;
-  border-radius: 7px;
-  background: #2563eb;
-  color: white;
-  font-size: 14px;
+  border-radius: 6px;
+  background: #540f0e;
+  color: #fff;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background: #b10432;
 }
 
 .pagination-btn:disabled {
-  background: #cbd5e1;
+  background: #bbb;
   cursor: not-allowed;
 }
 
 .pagination-info {
-  font-size: 14px;
+  color: #333;
+  font-size: 13px;
   font-weight: 600;
-  color: #374151;
+}
+
+/* =========================================================
+   EDIT MODAL OVERLAY
+========================================================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.62);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.edit-modal {
+  width: 850px;
+  max-width: 100%;
+  max-height: 92vh;
+  padding: 25px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.edit-modal h2 {
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  color: #540f0e;
+  font-size: 22px;
+  font-weight: 700;
+  border-bottom: 1px solid #eee;
+}
+
+/* =========================================================
+   MODAL FORM
+========================================================= */
+
+.modal-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  color: #333;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #d5d5d5;
+  border-radius: 6px;
+  outline: none;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #b10432;
+  box-shadow: 0 0 0 2px rgba(177, 4, 50, 0.1);
+}
+
+.form-group input[readonly] {
+  background: #f1f1f1;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.form-group select[multiple] {
+  min-height: 110px;
+  padding: 7px;
+}
+
+.form-group select[multiple] option {
+  padding: 6px;
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* =========================================================
+   MODAL BUTTONS
+========================================================= */
+
+.modal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 23px;
+  padding-top: 17px;
+  border-top: 1px solid #eee;
+}
+
+.save-btn,
+.cancel-btn {
+  min-width: 105px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.save-btn {
+  background: #16834a;
+}
+
+.save-btn:hover {
+  background: #10683a;
+}
+
+.cancel-btn {
+  background: #666;
+}
+
+.cancel-btn:hover {
+  background: #444;
+}
+
+/* =========================================================
+   TABLE HORIZONTAL SCROLL
+========================================================= */
+
+.reception-page {
+  overflow-x: auto;
+}
+
+.visit-table {
+  white-space: normal;
+}
+
+/* =========================================================
+   TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 992px) {
+  .reception-page {
+    padding: 18px;
+  }
+
+  .visit-header h1 {
+    font-size: 23px;
+  }
+
+  .edit-modal {
+    width: 95%;
+  }
+
+  .date-filter-group input {
+    width: 170px;
+  }
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 600px) {
+  .reception-page {
+    padding: 12px;
+  }
+
+  .visit-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .visit-header h1 {
+    font-size: 21px;
+  }
+
+  .export-excel-btn {
+    width: 100%;
+  }
+
+  .client-type-filter {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px;
+  }
+
+  .client-type-filter select {
+    width: 100%;
+  }
+
+  .date-filter-area {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 13px;
+  }
+
+  .date-filter-group input {
+    width: 100%;
+  }
+
+  .date-reset-btn {
+    width: 100%;
+  }
+
+  .search-area {
+    flex-direction: column;
+    padding: 13px;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .search-btn,
+  .reset-btn {
+    width: 100%;
+  }
+
+  .pagination {
+    gap: 9px;
+  }
+
+  .pagination-btn {
+    min-width: 75px;
+    padding: 9px 10px;
+  }
+
+  .pagination-info {
+    font-size: 12px;
+  }
+
+  .modal-overlay {
+    align-items: flex-start;
+    padding: 10px;
+  }
+
+  .edit-modal {
+    width: 100%;
+    max-height: 95vh;
+    padding: 17px;
+    border-radius: 9px;
+  }
+
+  .edit-modal h2 {
+    font-size: 19px;
+  }
+
+  .modal-form {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .form-group.full-width {
+    grid-column: auto;
+  }
+
+  .modal-buttons {
+    flex-direction: column;
+  }
+
+  .save-btn,
+  .cancel-btn {
+    width: 100%;
+  }
 }
