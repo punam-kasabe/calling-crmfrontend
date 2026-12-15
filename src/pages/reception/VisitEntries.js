@@ -504,16 +504,23 @@ const exportToExcel = () => {
   XLSX.writeFile(workbook, fileName);
 };
 
-  /* =========================================================
-     EXECUTIVE DROPDOWN OPTIONS
-  ========================================================= */
+ 
 /* =========================================================
-   ALL USERS DROPDOWN OPTIONS
+   ALL EXECUTIVE USERS FOR DROPDOWNS
 ========================================================= */
 
-const selectableUsers = users.filter(
-  (u) => u.name && u.email
-);
+const selectableUsers = users
+  .filter((u) =>
+    u?.name &&
+    u?.email &&
+    String(u.role || "").trim().toLowerCase() === "executive"
+  )
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+console.log("TOTAL EXECUTIVE USERS:", selectableUsers.length);
+console.log("EXECUTIVE USERS:", selectableUsers);
+
+
   /* =========================================================
      RETURN
   ========================================================= */
@@ -942,31 +949,37 @@ const selectableUsers = users.filter(
                     </select>
                   </div>
 
-                  {/* ASSIGN TO */}
-                  <div className="form-group">
-                    <label>Assign To</label>
-                    <select
-                      name="assigned_to"
-                      value={editVisit.assigned_to || ""}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select Executive</option>
-                 {selectableUsers.map((u) => (
-                        <option key={u._id} value={u.email}>
-                          {u.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                
+{/* ASSIGN TO */}
+
+<div className="form-group">
+  <label>Assign To</label>
+
+  <select
+    name="assigned_to"
+    value={editVisit.assigned_to || ""}
+    onChange={handleChange}
+  >
+    <option value="">Select Executive</option>
+
+    {selectableUsers.map((u) => (
+      <option key={u._id} value={u.email}>
+        {u.name}
+      </option>
+    ))}
+  </select>
+</div>
 
 
-                  {/* CALLING BY */}
+
+{/* CALLING BY */}
+
 <div className="form-group">
   <label>Calling By</label>
 
   <select
     multiple
-    value={editVisit.calling_by}
+    value={editVisit.calling_by || []}
     onChange={handleCallingByChange}
     style={{ minHeight: "120px" }}
   >
@@ -979,13 +992,15 @@ const selectableUsers = users.filter(
 </div>
 
 
-                 {/* ATTENDED BY */}
+                
+{/* ATTENDING BY */}
+
 <div className="form-group">
-  <label>Attended By</label>
-   
+  <label>Attending By</label>
+
   <select
     multiple
-    value={editVisit.attended_by}
+    value={editVisit.attended_by || []}
     onChange={handleAttendedByChange}
     style={{ minHeight: "120px" }}
   >
@@ -997,7 +1012,12 @@ const selectableUsers = users.filter(
   </select>
 </div>
 
-                 {/* SITE VISIT BY */}
+
+
+
+                
+{/* SITE VISIT BY */}
+
 <div className="form-group">
   <label>Site Visit By</label>
 
@@ -1006,7 +1026,7 @@ const selectableUsers = users.filter(
     value={editVisit.site_visit_by || ""}
     onChange={handleChange}
   >
-    <option value="">Select Site Visit User</option>
+    <option value="">Select Executive</option>
 
     {selectableUsers.map((u) => (
       <option key={u._id} value={u.email}>
@@ -1016,7 +1036,13 @@ const selectableUsers = users.filter(
   </select>
 </div>
 
-                 {/* CLOSING BY */}
+
+
+
+
+                 
+{/* CLOSING BY */}
+
 <div className="form-group">
   <label>Closing By</label>
 
@@ -1025,7 +1051,7 @@ const selectableUsers = users.filter(
     value={editVisit.closing_by || ""}
     onChange={handleChange}
   >
-    <option value="">Select Closing User</option>
+    <option value="">Select Executive</option>
 
     {selectableUsers.map((u) => (
       <option key={u._id} value={u.email}>
@@ -1034,6 +1060,9 @@ const selectableUsers = users.filter(
     ))}
   </select>
 </div>
+
+
+
 
                   {/* ASSIGNED MANAGER */}
                   <div className="form-group">
