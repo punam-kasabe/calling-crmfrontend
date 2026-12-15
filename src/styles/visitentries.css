@@ -724,3 +724,60 @@
     width: 100%;
   }
 }
+
+/* =========================================
+   VISIT ENTRY COUNT CARDS
+========================================= */
+
+.visit-count-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin: 15px 0 20px;
+}
+
+.visit-count-card {
+  background: #fff;
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: 0.2s ease;
+}
+
+.visit-count-card span {
+  color: #626b78;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.visit-count-card strong {
+  font-size: 25px;
+  color: #252b36;
+}
+
+.visit-count-card.new strong {
+  color: #159447;
+}
+
+.visit-count-card.old strong {
+  color: #e18a19;
+}
+
+.visit-count-card.other strong {
+  color: #6554c0;
+}
+
+.visit-count-card.active {
+  border: 2px solid #b10432;
+  background: #fff7f9;
+}
+
+@media (max-width: 650px) {
+  .visit-count-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

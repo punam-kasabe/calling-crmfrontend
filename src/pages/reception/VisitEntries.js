@@ -353,43 +353,61 @@ export default function VisitEntries() {
     }
   };
 
-  const filteredVisits = visits.filter((v) => {
-  // CLIENT TYPE FILTER
-  if (
-    clientTypeFilter !== "All" &&
-    (v.clientType || "New") !== clientTypeFilter
-  ) {
-    return false;
-  }
+/* =========================================================
+   DATE FILTER + CLIENT TYPE COUNTS
+========================================================= */
 
-  // DATE FILTER
-  if (!startDate && !endDate) return true;
+const dateFilteredVisits = visits.filter((v) => {
+  const visitDateValue =
+    v.visitDate || v.createdAt || v.created_date;
 
-  const visitDate =
-    v.visitDate ||
-    v.createdAt ||
-    v.created_date;
+  if (!visitDateValue) return false;
 
-  if (!visitDate) return false;
+  const visitDate = new Date(visitDateValue);
 
-  const date = new Date(visitDate);
+  if (isNaN(visitDate.getTime())) return false;
 
   if (startDate) {
     const start = new Date(startDate);
     start.setHours(0, 0, 0, 0);
 
-    if (date < start) return false;
+    if (visitDate < start) return false;
   }
 
   if (endDate) {
     const end = new Date(endDate);
     end.setHours(23, 59, 59, 999);
 
-    if (date > end) return false;
+    if (visitDate > end) return false;
   }
 
   return true;
 });
+
+// DATE FILTER नुसार COUNTS
+const totalCount = dateFilteredVisits.length;
+
+const newCount = dateFilteredVisits.filter(
+  (v) => v.clientType === "New"
+).length;
+
+const oldCount = dateFilteredVisits.filter(
+  (v) => v.clientType === "Old"
+).length;
+
+const otherCount = dateFilteredVisits.filter(
+  (v) => v.clientType === "Other"
+).length;
+
+// SELECTED CLIENT TYPE नुसार TABLE FILTER
+const filteredVisits = dateFilteredVisits.filter((v) => {
+  if (clientTypeFilter === "All") return true;
+
+  return v.clientType === clientTypeFilter;
+});
+
+
+
 
   /* =========================================================
      PAGINATION
@@ -489,17 +507,13 @@ const exportToExcel = () => {
   /* =========================================================
      EXECUTIVE DROPDOWN OPTIONS
   ========================================================= */
+/* =========================================================
+   ALL USERS DROPDOWN OPTIONS
+========================================================= */
 
-  const executiveUsers = users.filter(
-    (u) => u.role === "executive"
-  );
-
-  const attendingUsers = users.filter(
-    (u) =>
-      u.role === "executive" ||
-      u.role === "manager"
-  );
-
+const selectableUsers = users.filter(
+  (u) => u.name && u.email
+);
   /* =========================================================
      RETURN
   ========================================================= */
@@ -526,24 +540,57 @@ const exportToExcel = () => {
             </button>
           </div>
 
-         {/* CLIENT TYPE FILTER */}
+      
+{/* VISIT ENTRY COUNT CARDS */}
 
-<div className="client-type-filter">
-  <label>Client Type</label>
+<div className="visit-count-cards">
 
-  <select
-    value={clientTypeFilter}
-    onChange={(e) => {
-      setClientTypeFilter(e.target.value);
+  <div
+    className={`visit-count-card ${clientTypeFilter === "All" ? "active" : ""}`}
+    onClick={() => {
+      setClientTypeFilter("All");
       setCurrentPage(1);
     }}
   >
-    <option value="All">All Clients</option>
-    <option value="New">New Client</option>
-    <option value="Old">Old Client</option>
-    <option value="Other">Other</option>
-  </select>
+    <span>Total Entries</span>
+    <strong>{totalCount}</strong>
+  </div>
+
+  <div
+    className={`visit-count-card new ${clientTypeFilter === "New" ? "active" : ""}`}
+    onClick={() => {
+      setClientTypeFilter("New");
+      setCurrentPage(1);
+    }}
+  >
+    <span>New Clients</span>
+    <strong>{newCount}</strong>
+  </div>
+
+  <div
+    className={`visit-count-card old ${clientTypeFilter === "Old" ? "active" : ""}`}
+    onClick={() => {
+      setClientTypeFilter("Old");
+      setCurrentPage(1);
+    }}
+  >
+    <span>Old Clients</span>
+    <strong>{oldCount}</strong>
+  </div>
+
+  <div
+    className={`visit-count-card other ${clientTypeFilter === "Other" ? "active" : ""}`}
+    onClick={() => {
+      setClientTypeFilter("Other");
+      setCurrentPage(1);
+    }}
+  >
+    <span>Other</span>
+    <strong>{otherCount}</strong>
+  </div>
+
 </div>
+
 
           {/* DATE FILTER */}
           <div className="date-filter-area">
@@ -904,81 +951,89 @@ const exportToExcel = () => {
                       onChange={handleChange}
                     >
                       <option value="">Select Executive</option>
-                      {executiveUsers.map((u) => (
+                 {selectableUsers.map((u) => (
                         <option key={u._id} value={u.email}>
                           {u.name}
                         </option>
                       ))}
                     </select>
                   </div>
+
 
                   {/* CALLING BY */}
-                  <div className="form-group">
-                    <label>Calling By</label>
-                    <select
-                      multiple
-                      value={editVisit.calling_by}
-                      onChange={handleCallingByChange}
-                      style={{ minHeight: "100px" }}
-                    >
-                      {executiveUsers.map((u) => (
-                        <option key={u._id} value={u.email}>
-                          {u.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+<div className="form-group">
+  <label>Calling By</label>
 
-                  {/* ATTENDED BY */}
-                  <div className="form-group">
-                    <label>Attended By</label>
-                    <select
-                      multiple
-                      value={editVisit.attended_by}
-                      onChange={handleAttendedByChange}
-                      style={{ minHeight: "100px" }}
-                    >
-                      {attendingUsers.map((u) => (
-                        <option key={u._id} value={u.email}>
-                          {u.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+  <select
+    multiple
+    value={editVisit.calling_by}
+    onChange={handleCallingByChange}
+    style={{ minHeight: "120px" }}
+  >
+    {selectableUsers.map((u) => (
+      <option key={u._id} value={u.email}>
+        {u.name}
+      </option>
+    ))}
+  </select>
+</div>
 
-                  {/* SITE VISIT BY */}
-                  <div className="form-group">
-                    <label>Site Visit By</label>
-                    <select
-                      name="site_visit_by"
-                      value={editVisit.site_visit_by || ""}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select Site Visit Executive</option>
-                      {executiveUsers.map((u) => (
-                        <option key={u._id} value={u.email}>
-                          {u.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
 
-                  {/* CLOSING BY */}
-                  <div className="form-group">
-                    <label>Closing By</label>
-                    <select
-                      name="closing_by"
-                      value={editVisit.closing_by || ""}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select Closing Executive</option>
-                      {executiveUsers.map((u) => (
-                        <option key={u._id} value={u.email}>
-                          {u.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                 {/* ATTENDED BY */}
+<div className="form-group">
+  <label>Attended By</label>
+   
+  <select
+    multiple
+    value={editVisit.attended_by}
+    onChange={handleAttendedByChange}
+    style={{ minHeight: "120px" }}
+  >
+    {selectableUsers.map((u) => (
+      <option key={u._id} value={u.email}>
+        {u.name}
+      </option>
+    ))}
+  </select>
+</div>
+
+                 {/* SITE VISIT BY */}
+<div className="form-group">
+  <label>Site Visit By</label>
+
+  <select
+    name="site_visit_by"
+    value={editVisit.site_visit_by || ""}
+    onChange={handleChange}
+  >
+    <option value="">Select Site Visit User</option>
+
+    {selectableUsers.map((u) => (
+      <option key={u._id} value={u.email}>
+        {u.name}
+      </option>
+    ))}
+  </select>
+</div>
+
+                 {/* CLOSING BY */}
+<div className="form-group">
+  <label>Closing By</label>
+
+  <select
+    name="closing_by"
+    value={editVisit.closing_by || ""}
+    onChange={handleChange}
+  >
+    <option value="">Select Closing User</option>
+
+    {selectableUsers.map((u) => (
+      <option key={u._id} value={u.email}>
+        {u.name}
+      </option>
+    ))}
+  </select>
+</div>
 
                   {/* ASSIGNED MANAGER */}
                   <div className="form-group">
