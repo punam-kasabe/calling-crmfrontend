@@ -227,10 +227,30 @@ export default function CreateVisit() {
     value: user.email
   }));
 
-  const callingOptions = mongoUserOptions;
-  const attendingOptions = mongoUserOptions;
-  const siteVisitOptions = mongoUserOptions;
-  const closingOptions = mongoUserOptions;
+ 
+const callingOptions = mongoUserOptions;
+const attendingOptions = mongoUserOptions;
+
+const extraSiteVisitOptions = [
+  { label: "Omi", value: "Omi" },
+  { label: "Sushant Mokal", value: "Sushant Mokal" },
+  { label: "Mahendra", value: "Mahendra" },
+  { label: "Sheshnath Sir", value: "Sheshnath Sir" },
+  { label: "Vishal Joshi", value: "Vishal Joshi" }
+];
+
+const siteVisitOptions = [
+  ...mongoUserOptions,
+  ...extraSiteVisitOptions
+].filter(
+  (item, index, self) =>
+    index === self.findIndex(
+      (option) =>
+        option.value.toLowerCase() === item.value.toLowerCase()
+    )
+);
+
+const closingOptions = mongoUserOptions;
 
   // =========================================================
   // INPUT CHANGE
@@ -548,7 +568,7 @@ export default function CreateVisit() {
                     ? "Loading Users..."
                     : "Select Site Visit Executives"
                 }
-                disabled={usersLoading || !!usersError}
+               disabled={usersLoading}
               />
 
               {/* CLOSING BY */}
