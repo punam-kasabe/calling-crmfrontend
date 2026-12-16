@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect,  useRef, useState } from "react";
 import axios from "axios";
 import Sidebar from "../../components/Sidebar";
 import "../../styles/createvisit.css";
@@ -8,6 +8,11 @@ const API = "https://calling-crm-backend-7w52.onrender.com/api";
 
 // =========================================================
 // REUSABLE MULTI SELECT
+// =========================================================
+
+
+// =========================================================
+// REUSABLE MULTI SELECT - CLOSE ON OUTSIDE CLICK
 // =========================================================
 
 function MultiSelect({
@@ -19,12 +24,33 @@ function MultiSelect({
   disabled = false
 }) {
   const [open, setOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   const safeValue = Array.isArray(value) ? value : [];
 
   const selectedNames = options
     .filter((item) => safeValue.includes(item.value))
     .map((item) => item.label);
+
+  // CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+    };
+  }, []);
 
   const toggleValue = (selectedValue) => {
     if (safeValue.includes(selectedValue)) {
@@ -40,7 +66,10 @@ function MultiSelect({
     <div className="form-group">
       <label>{label}</label>
 
-      <div className="visit-multiselect">
+      <div
+        className="visit-multiselect"
+        ref={dropdownRef}
+      >
         <button
           type="button"
           className="visit-multiselect-trigger"
