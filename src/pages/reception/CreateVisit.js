@@ -229,8 +229,23 @@ export default function CreateVisit() {
 
  
 const callingOptions = mongoUserOptions;
-const attendingOptions = mongoUserOptions;
+// Database users + manually added Attending names
+const extraAttendingOptions = [
+  { label: "Nilesh Sir", value: "Nilesh Sir" },
+  { label: "Javed (Legal)", value: "Javed (Legal)" },
+  { label: "Ranjana (Legal)", value: "Ranjana (Legal)" }
+];
 
+const attendingOptions = [
+  ...mongoUserOptions,
+  ...extraAttendingOptions
+].filter(
+  (item, index, self) =>
+    index === self.findIndex(
+      (option) =>
+        option.value.toLowerCase() === item.value.toLowerCase()
+    )
+);
 const extraSiteVisitOptions = [
   { label: "Omi", value: "Omi" },
   { label: "Sushant Mokal", value: "Sushant Mokal" },
