@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
 import * as XLSX from "xlsx";
@@ -1036,11 +1035,7 @@ console.log("EXECUTIVE USERS:", selectableUsers);
   </select>
 </div>
 
-
-
-
-
-                 
+               
 {/* CLOSING BY */}
 
 <div className="form-group">
@@ -1060,9 +1055,6 @@ console.log("EXECUTIVE USERS:", selectableUsers);
     ))}
   </select>
 </div>
-
-
-
 
                   {/* ASSIGNED MANAGER */}
                   <div className="form-group">

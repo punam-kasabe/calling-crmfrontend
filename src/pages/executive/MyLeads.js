@@ -208,7 +208,8 @@ const statusOptions = [
   "Follow Up Done",
 
   "Meeting Scheduled",
-
+  "Interview Scheduled",
+  "Interview Done",
   "Site Visit Planned",
 
   "Site Visit Done",
