@@ -23,12 +23,15 @@ export default function Pipeline() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
- const [totalLeadsCount, setTotalLeadsCount] = useState(0);
+  const [totalLeadsCount, setTotalLeadsCount] = useState(0);
   const [showModal, setShowModal] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
   const [selectedLeads, setSelectedLeads] = useState([]);
   const [showAdvancedSearch, setShowAdvancedSearch] = useState(false);
   const [projects, setProjects] = useState([]);
+  const [campaignNames, setCampaignNames] = useState([]);
+
+
   useEffect(() => {
   console.log("PROJECTS STATE =", projects);
   }, [projects]);
@@ -69,14 +72,6 @@ const closingExecutives = [
   )
 ];
 
-const campaignNames = [
-  ...new Set(
-    leads
-      .map((l) => l.meta_campaign_name)
-      .filter(Boolean)
-      .map((name) => name.trim())
-  )
-].sort();
 
 const statusOptions = [
   { value: "New", label: "New" },
@@ -90,6 +85,38 @@ const statusOptions = [
   { value: "Site Visit", label: "Site Visit" }
    ];
 
+
+/* =========================================
+   FETCH ROLE-WISE CAMPAIGN NAMES
+========================================= */
+
+const fetchCampaignNames = async () => {
+  try {
+
+    const res = await axios.post(
+      `${API}/campaign-names`,
+      {
+        email: user.email,
+        role: user.role
+      }
+    );
+
+    setCampaignNames(res.data.data || []);
+
+    console.log(
+      "ROLE WISE CAMPAIGN NAMES =",
+      res.data.data
+    );
+
+  } catch (error) {
+
+    console.error(
+      "CAMPAIGN FETCH ERROR =",
+      error.response?.data || error.message
+    );
+
+  }
+};
 
   /* ================= FETCH ================= */
   const fetchLeads = useCallback(async () => {
@@ -134,7 +161,6 @@ setTotalLeadsCount(
   res.data.totalAllLeads || 0
 );
 
-
     } catch (err) {
       console.error("Fetch Leads Error:", err);
       setLeads([]);
@@ -143,6 +169,7 @@ setTotalLeadsCount(
 
   useEffect(() => {
   fetchLeads();
+  fetchCampaignNames();
  
   const fetchProjects = async () => {
   try {
@@ -361,6 +388,7 @@ const handleMultipleDelete = async () => {
     }
   }
 };
+
   /* ================= UPDATE ================= */
  const handleUpdate = async () => {
 
@@ -1141,7 +1169,7 @@ onChange={(e) => {
         {u.name}
       </option>
     ))}
-</select>
+       </select>
 
 
               <select className="form-select mb-2"
@@ -1156,13 +1184,14 @@ onChange={(e) => {
               </select>
 
               <input type="date" className="form-control mb-3"
-value={
-  selectedLead.next_call_date
-    ? new Date(selectedLead.next_call_date)
-        .toISOString()
-        .split("T")[0]
-    : ""
-}                onChange={(e) =>
+            value={
+               selectedLead.next_call_date
+               ? new Date(selectedLead.next_call_date)
+                 .toISOString()
+                    .split("T")[0]
+                   : ""
+                }      
+                          onChange={(e) =>
                   setSelectedLead({ ...selectedLead, next_call_date: e.target.value })
                 } />
 
