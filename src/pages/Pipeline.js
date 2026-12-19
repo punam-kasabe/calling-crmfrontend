@@ -90,9 +90,8 @@ const statusOptions = [
    FETCH ROLE-WISE CAMPAIGN NAMES
 ========================================= */
 
-const fetchCampaignNames = async () => {
+const fetchCampaignNames = useCallback(async () => {
   try {
-
     const res = await axios.post(
       `${API}/campaign-names`,
       {
@@ -103,20 +102,16 @@ const fetchCampaignNames = async () => {
 
     setCampaignNames(res.data.data || []);
 
-    console.log(
-      "ROLE WISE CAMPAIGN NAMES =",
-      res.data.data
-    );
+    console.log("ROLE WISE CAMPAIGN NAMES =", res.data.data);
 
   } catch (error) {
-
     console.error(
       "CAMPAIGN FETCH ERROR =",
       error.response?.data || error.message
     );
-
   }
-};
+}, [user]);
+
 
   /* ================= FETCH ================= */
   const fetchLeads = useCallback(async () => {
@@ -210,8 +205,7 @@ fetchProjects();
     console.log("ERROR =", err.response?.data || err.message);
   });
 
-}, [fetchLeads]);
-
+}, [fetchLeads, fetchCampaignNames]);
 
 
   /* ================= DELETE ================= */
