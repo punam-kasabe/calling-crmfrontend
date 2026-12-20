@@ -260,3 +260,27 @@
   color: #b02a37;
   transform: scale(1.1);
 }
+/* =========================
+   REMARK FULL DISPLAY
+========================= */
+
+.remark-cell {
+  min-width: 300px !important;
+  max-width: 450px !important;
+  white-space: normal !important;
+  vertical-align: top !important;
+}
+
+.remark-content {
+  display: block !important;
+  width: 100%;
+  min-width: 280px;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: unset !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+  line-height: 1.6;
+  max-height: none !important;
+  height: auto !important;
+}
