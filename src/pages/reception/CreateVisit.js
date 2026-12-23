@@ -6,10 +6,6 @@ import "../../styles/createvisit.css";
 
 const API = "https://calling-crm-backend-7w52.onrender.com/api";
 
-// =========================================================
-// REUSABLE MULTI SELECT
-// =========================================================
-
 
 // =========================================================
 // REUSABLE MULTI SELECT - CLOSE ON OUTSIDE CLICK
