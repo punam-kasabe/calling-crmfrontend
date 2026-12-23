@@ -2708,23 +2708,17 @@ Save Booking
 {/* ================= CUSTOMER DETAILS ================= */}
 
 {showCustomerDetails && selectedLead && (
-
   <div className="modal-overlay">
-
     <div className="modal-box customer-details-modal">
-
       <div className="customer-details-header">
-
         <div>
           <h2>
             {selectedLead.name || "Customer Details"}
           </h2>
-
           <p>
             Customer Lead Details
           </p>
         </div>
-
         <button
           className="customer-close-btn"
           onClick={() => {
@@ -2734,14 +2728,12 @@ Save Booking
         >
           ×
         </button>
-
       </div>
 
 
       {/* ================= CUSTOMER BASIC DETAILS ================= */}
 
       <div className="customer-info-grid">
-
         <div className="customer-info-item">
           <label>Name</label>
           <strong>
@@ -2864,7 +2856,14 @@ Save Booking
 
       </div>
 
+{/* ================= WALKING SANTA ================= */}
 
+<div className="santa-walker">
+  <img
+    src="/santa-walk.gif"
+    alt="Santa Walking With Gift"
+  />
+</div>
       {/* ================= DESCRIPTION ================= */}
 
       <div className="customer-description">

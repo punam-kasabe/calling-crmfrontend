@@ -1647,3 +1647,33 @@
   }
 
 }
+
+/* ================= WALKING SANTA ================= */
+
+.santa-walker {
+  position: fixed;
+  bottom: 8px;
+  right: 15px;
+  width: 95px;
+  height: 125px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.santa-walker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .santa-walker {
+    width: 65px;
+    height: 88px;
+    right: 5px;
+    bottom: 5px;
+  }
+}
