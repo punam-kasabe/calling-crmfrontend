@@ -1653,53 +1653,36 @@ setSelectedCities([]);
 
       <div className="table-wrapper">
          <table className="leads-table">
-              <thead>
+             <thead>
+  <tr>
+    <th>Sr No</th>
+    <th>Name</th>
+    <th>Call / Mobile</th>
+    <th>Assigned To</th>
 
-                <tr>
+    {isJaved && (
+      <>
+        <th>Attending By</th>
+        <th>Closing By</th>
+      </>
+    )}
 
-                  <th>Sr No</th>
+    <th>Status</th>
+    <th>Source</th>
+    <th>Project</th>
+    <th>Campaign Name</th>
 
-                  <th>Name</th>
+    <th style={{ minWidth: "260px", width: "260px" }}>
+      Description
+    </th>
 
-                  <th>Call / Mobile</th>
-
-                  <th>Assigned To</th>     
-
-                  <th>Assigned To</th>
-
-{isJaved && (
-  <>
-    <th>Attending By</th>
-    <th>Closing By</th>
-  </>
-)}
-
-<th>Status</th>             
-
-                  <th>Status</th>
-
-
-
-                  <th>Source</th>
-
-                  <th>Project</th>
-                  <th>Campaign Name</th>
-                <th style={{ minWidth: "260px", width: "260px" }}>
-  Description
-</th>
-             
-                  <th>Next Call Date</th>
-
-            
-                  <th>Created At</th>
-                  <th>Last Activity</th>
-                  <th>Update Status</th>
-                  
-
-                  <th>Action</th>
-
-                </tr>
-              </thead>
+    <th>Next Call Date</th>
+    <th>Created At</th>
+    <th>Last Activity</th>
+    <th>Update Status</th>
+    <th>Action</th>
+  </tr>
+</thead>
               <tbody>
 
                 {currentLeads.map(
@@ -1734,32 +1717,25 @@ setSelectedCities([]);
                         {lead.phone || "-"}
                       </td>
 
-               <td>
-  {lead.assignedTo
-    ? lead.assignedTo
-    : lead.assigned_to_email
-    ? lead.assigned_to_email
-    : "-"}
-</td>      
+             <td>
+  {lead.assignedTo ||
+   lead.assigned_to_email ||
+   "-"}
+</td>
 
 {isJaved && (
   <>
     <td>
-      {lead.attended_by ||
-       lead.attendedManager ||
-       lead.attendingOfficer ||
-       "-"}
+      {lead.attended_by || "-"}
     </td>
 
     <td>
-      {lead.closing_by ||
-       lead.closingExecutive ||
-       "-"}
+      {lead.closing_by || "-"}
     </td>
   </>
 )}
-                     <td>
 
+<td>
   <span
     className={`status-badge ${lead.status
       ?.toLowerCase()
@@ -1767,9 +1743,7 @@ setSelectedCities([]);
   >
     {lead.status || "New"}
   </span>
-
 </td>
-
 <td>
   {lead.source || "-"}
 </td>
