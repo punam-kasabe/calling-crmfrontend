@@ -1064,7 +1064,14 @@ const handleCardClick = (status) => {
             : "full"
         }`}
       >
+{/* ================= WALKING SANTA ================= */}
 
+<div className="santa-walker">
+  <img
+    src="/santa-walk.gif"
+    alt="Santa Walking With Gift"
+  />
+</div>
         {/* ================= HEADER ================= */}
 
         <div className="page-header">
@@ -2856,14 +2863,8 @@ Save Booking
 
       </div>
 
-{/* ================= WALKING SANTA ================= */}
 
-<div className="santa-walker">
-  <img
-    src="/santa-walk.gif"
-    alt="Santa Walking With Gift"
-  />
-</div>
+
       {/* ================= DESCRIPTION ================= */}
 
       <div className="customer-description">
