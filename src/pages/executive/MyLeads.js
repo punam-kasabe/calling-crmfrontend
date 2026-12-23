@@ -45,6 +45,7 @@ const getWhatsAppNumber = (phone) => {
 
   return number;
 };
+
 export default function MyLeads() {
 
   const [isOpen, setIsOpen] =
@@ -310,6 +311,9 @@ const cityDropdownOptions = [
     ) || {};
 
   }, []);
+
+  const isJaved =
+  user?.email?.toLowerCase() === "javed@zaminwale.com";
   
 /* ================= NEW LEAD MODAL ================= */
 
@@ -1659,9 +1663,22 @@ setSelectedCities([]);
 
                   <th>Call / Mobile</th>
 
-                  <th>Assigned To</th>                  
+                  <th>Assigned To</th>     
+
+                  <th>Assigned To</th>
+
+{isJaved && (
+  <>
+    <th>Attending By</th>
+    <th>Closing By</th>
+  </>
+)}
+
+<th>Status</th>             
 
                   <th>Status</th>
+
+
 
                   <th>Source</th>
 
@@ -1723,10 +1740,24 @@ setSelectedCities([]);
     : lead.assigned_to_email
     ? lead.assigned_to_email
     : "-"}
-</td>
+</td>      
 
-                    
+{isJaved && (
+  <>
+    <td>
+      {lead.attended_by ||
+       lead.attendedManager ||
+       lead.attendingOfficer ||
+       "-"}
+    </td>
 
+    <td>
+      {lead.closing_by ||
+       lead.closingExecutive ||
+       "-"}
+    </td>
+  </>
+)}
                      <td>
 
   <span
@@ -1833,9 +1864,6 @@ setSelectedCities([]);
 >
   <FaPhoneAlt />
 </button>
-
-
-
 
 {/* WHATSAPP ICON */}
 
@@ -2807,6 +2835,29 @@ Save Booking
           </strong>
         </div>
 
+
+          {isJaved && (
+  <>
+    <div className="customer-info-item">
+      <label>Attending By</label>
+      <strong>
+        {selectedLead.attended_by ||
+         selectedLead.attendedManager ||
+         selectedLead.attendingOfficer ||
+         "-"}
+      </strong>
+    </div>
+
+    <div className="customer-info-item">
+      <label>Closing By</label>
+      <strong>
+        {selectedLead.closing_by ||
+         selectedLead.closingExecutive ||
+         "-"}
+      </strong>
+    </div>
+  </>
+)}
         <div className="customer-info-item">
           <label>Closing Executive</label>
           <strong>
@@ -2876,8 +2927,6 @@ Save Booking
         </div>
 
       </div>
-
-
       {/* ================= META DETAILS ================= */}
 
       <div className="customer-section">
