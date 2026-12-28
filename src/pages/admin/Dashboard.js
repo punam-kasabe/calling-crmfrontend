@@ -342,7 +342,6 @@ export default function Dashboard() {
   }, [dashboard.statusData]);
 
 
-
 /* =========================================================
    EXECUTIVE-WISE LEAD DISTRIBUTION
 ========================================================= */
