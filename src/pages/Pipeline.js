@@ -641,11 +641,7 @@ onChange={(e) => {
 <div className="advanced-search-card">
 
   <div className="row g-2">
-
-
-
-
-    {/* STATUS */}
+ {/* STATUS */}
 
     <div className="col-md-2">
 

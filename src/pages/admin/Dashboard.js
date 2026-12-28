@@ -1078,178 +1078,107 @@ export default function Dashboard() {
               </strong>
 
             </div>
-
           );
-
         })
-
       ) : (
-
         <div className="empty-leaderboard">
           No Booking Data
         </div>
-
       );
-
     })()}
-
   </div>
-
-</div>
-
-              </div>
+</div> </div>
 
               {/* =================================================
                   ANALYTICS GRID
               ================================================= */}
-
               <div className="analytics-grid">
+              
+              
+              
+{/* EXECUTIVE-WISE LEAD DISTRIBUTION */}
 
-                {/* STATUS DISTRIBUTION */}
+<div className="modern-card analytics-card">
 
-                <div className="modern-card analytics-card">
+  <div className="section-header">
+    <div className="section-title">
+      <span className="section-icon">
+        <PieChart size={19} />
+      </span>
 
-                  <div className="section-header">
+      <div>
+        <h2>Executive-wise Lead Distribution</h2>
+        <p>Total leads assigned to each executive</p>
+      </div>
+    </div>
+  </div>
 
-                    <div className="section-title">
+  <div className="donut-wrapper">
 
-                      <span className="section-icon">
-                        <PieChart
-                          size={19}
-                        />
-                      </span>
+    <div className="donut-chart">
 
-                      <div>
+      <Pie
+        data={assignmentChartData}
+        options={{
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "68%",
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: (context) =>
+                  `${context.label}: ${formatNumber(context.raw)} Leads`
+              }
+            }
+          }
+        }}
+      />
 
-                        <h2>
-                          Lead Status
-                          Distribution
-                        </h2>
+      <div className="donut-center">
+        <strong>
+          {formatNumber(totalAssignedLeads)}
+        </strong>
+        <span>Assigned Leads</span>
+      </div>
 
-                        <p>
-                          Current lead
-                          status overview
-                        </p>
+    </div>
 
-                      </div>
+    <div className="status-legend">
 
-                    </div>
+      {assignmentChartData.labels.map((name, index) => (
 
-                  </div>
+        <div className="status-row" key={name}>
 
-                  <div className="donut-wrapper">
+          <span
+            className="status-dot"
+            style={{
+              background:
+                assignmentChartData.datasets[0].backgroundColor[
+                  index % assignmentChartData.datasets[0].backgroundColor.length
+                ]
+            }}
+          />
 
-                    <div className="donut-chart">
+          <span>{name}</span>
 
-                      <Pie
-                        data={
-                          statusChartData
-                        }
-                        options={{
-                          responsive:
-                            true,
+          <strong>
+            {formatNumber(
+              assignmentChartData.datasets[0].data[index]
+            )}
+          </strong>
 
-                          maintainAspectRatio:
-                            false,
+        </div>
 
-                          cutout:
-                            "68%",
+      ))}
 
-                          plugins: {
-                            legend: {
-                              display:
-                                false,
-                            },
-                          },
-                        }}
-                      />
+    </div>
 
-                      <div className="donut-center">
+  </div>
 
-                        <strong>
-                          {formatNumber(
-                            dashboard.total
-                          )}
-                        </strong>
-
-                        <span>
-                          Total Leads
-                        </span>
-
-                      </div>
-
-                    </div>
-
-                    <div className="status-legend">
-
-                      {(dashboard.statusData || [])
-                        .slice(
-                          0,
-                          5
-                        )
-                        .map(
-                          (
-                            item,
-                            index
-                          ) => {
-
-                            const dotColors =
-                              [
-                                "#18b978",
-                                "#f5a623",
-                                "#7b61ff",
-                                "#ef4f81",
-                                "#aeb7c8",
-                              ];
-
-                            return (
-                              <div
-                                className="status-row"
-                                key={
-                                  index
-                                }
-                              >
-
-                                <span
-                                  className="status-dot"
-                                  style={{
-                                    background:
-                                      dotColors[
-                                        index
-                                      ],
-                                  }}
-                                />
-
-                                <span>
-
-                                  {item.name ||
-                                    item.status ||
-                                    item.label ||
-                                    "-"}
-
-                                </span>
-
-                                <strong>
-
-                                  {formatNumber(
-                                    item.count ??
-                                      item.total ??
-                                      item.value ??
-                                      0
-                                  )}
-
-                                </strong>
-
-                              </div>
-                            );
-                          }
-                        )}
-
-                    </div>
-
-                  </div>
-
-                </div>
+</div>
 
                 {/* BOOKING PERFORMANCE */}
 
