@@ -189,6 +189,7 @@ fetchProjects();
     return;
   }
 
+
  axios
   .get(`${API}/all-users`, {
     headers: {
@@ -196,14 +197,41 @@ fetchProjects();
     },
   })
   .then((res) => {
-    console.log("ALL USERS =", res.data);
-    console.log("TOTAL USERS =", res.data.length);
 
-    setUsers(Array.isArray(res.data) ? res.data : []);
+    console.log("ALL USERS RESPONSE =", res.data);
+
+    // Handle different API response structures
+    const usersData = Array.isArray(res.data)
+      ? res.data
+      : Array.isArray(res.data.data)
+      ? res.data.data
+      : Array.isArray(res.data.users)
+      ? res.data.users
+      : [];
+
+    console.log("TOTAL USERS =", usersData.length);
+
+    console.log("EXECUTIVE USERS =", usersData.filter(
+      (u) =>
+        String(u.role || "")
+          .trim()
+          .toLowerCase() === "executive"
+    ));
+
+    setUsers(usersData);
+
   })
   .catch((err) => {
-    console.log("ERROR =", err.response?.data || err.message);
+
+    console.error(
+      "ALL USERS API ERROR =",
+      err.response?.data || err.message
+    );
+
+    setUsers([]);
+
   });
+
 
 }, [fetchLeads, fetchCampaignNames]);
 
@@ -488,17 +516,14 @@ const handleExport = async () => {
     );
 
   } catch (error) {
-
     console.error(
       "EXPORT ERROR:",
       error
     );
-
     console.error(
       "EXPORT STATUS:",
       error.response?.status
     );
-
     if (
       error.response?.data instanceof Blob
     ) {
@@ -507,7 +532,6 @@ const handleExport = async () => {
         await error.response.data.text()
       );
     }
-
     toast.error(
       error.response?.data?.message ||
       "Excel Export Failed"
@@ -515,9 +539,7 @@ const handleExport = async () => {
   }
 };
 
-
   /* ================= CARDS ================= */
-
 const stats = {
   totalLeads: statsData.totalLeads,
    // ⭐ CRM Created Leads
@@ -529,10 +551,8 @@ const stats = {
   newLeads: statsData.newLeads,
   booked: statsData.bookedLeads,
   inactive: statsData.inactiveLeads,
- 
+
 };
-
-
   return (
     <div className="d-flex">
 
@@ -646,28 +666,29 @@ onChange={(e) => {
     </div>
 
 
-    {/* ASSIGNED TO */}
+ {/* ASSIGNED TO */}
 
 <div className="col-md-2">
 
-<Select
+  <Select
     isMulti
     closeMenuOnSelect={false}
     placeholder="Assigned To"
 
-    options={
-      users
-        .filter(
-          (u) =>
-            u.role?.trim().toLowerCase() === "executive"
-        )
-        .map((u) => ({
-          value: u.email,
-          label: u.name
-        }))
+    options={(users || [])
+      .filter((u) =>
+        String(u.role || "")
+          .trim()
+          .toLowerCase() === "executive"
+      )
+      .map((u) => ({
+        value: u.email,
+        label: u.name
+      }))
+      .filter((u) => u.value && u.label)
     }
 
-    value={filters.assigned}
+    value={filters.assigned || []}
 
     onChange={(selected) =>
       setFilters({
@@ -675,7 +696,8 @@ onChange={(e) => {
         assigned: selected || []
       })
     }
-/>
+
+  />
 
 </div>
 

@@ -1,24 +1,18 @@
 import Sidebar from "../../components/Sidebar";
 import "../../styles/dashboard.css";
-
 import { useNavigate } from "react-router-dom";
-
 import {
   useEffect,
   useState,
   useMemo,
   useCallback,
 } from "react";
-
 import axios from "axios";
-
 import {
   Pie,
   Bar,
 } from "react-chartjs-2";
-
 import CountUp from "react-countup";
-
 import {
   Users,
   UserPlus,
@@ -41,17 +35,13 @@ import {
   UserCheck,
   Building2,
 } from "lucide-react";
-
 import "chart.js/auto";
-
 const API =
   "https://calling-crm-backend-7w52.onrender.com/api";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-
   const [isOpen, setIsOpen] = useState(true);
-
   const toggleSidebar = () => {
     setIsOpen((prev) => !prev);
   };
