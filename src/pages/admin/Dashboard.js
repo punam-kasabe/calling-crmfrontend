@@ -1010,7 +1010,6 @@ export default function Dashboard() {
 
       const topCount =
         bookingLeaderboard[0]?.count || 0;
-
       return bookingLeaderboard.length > 0 ? (
 
         bookingLeaderboard.map((l, index) => {
@@ -1059,16 +1058,13 @@ export default function Dashboard() {
               </div>
 
               {/* BOOKING PROGRESS */}
-
               <div className="leader-progress">
-
                 <div
                   className="leader-progress-fill"
                   style={{
                     width: `${progress}%`
                   }}
                 />
-
               </div>
 
               {/* TOTAL BOOKINGS */}
