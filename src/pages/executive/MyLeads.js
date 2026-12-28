@@ -1756,6 +1756,7 @@ setSelectedCities([]);
   {lead.meta_campaign_name || "-"}
 </td>
 
+
                      <td className="description-cell">
                      {lead.description || "-"}
                      </td>

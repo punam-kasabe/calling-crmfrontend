@@ -578,7 +578,7 @@ const stats = {
 
   { title: "Booked Leads", value: stats.booked, color: "#28a745" },
 
-  { title: "Inactive Leads", value: stats.inactive, color: "#ffc107" },
+  { title: "Not Interested", value: stats.inactive, color: "#ffc107" },
  
 
 ].map((card, i) => (
