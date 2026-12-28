@@ -341,6 +341,84 @@ export default function Dashboard() {
     };
   }, [dashboard.statusData]);
 
+
+
+/* =========================================================
+   EXECUTIVE-WISE LEAD DISTRIBUTION
+========================================================= */
+
+const assignmentChartData = useMemo(() => {
+
+  const data = dashboard.assignments || [];
+
+  const validData = data
+    .map((item) => ({
+      name: getName(
+        item.name ||
+        item.executive ||
+        item.assigned_to ||
+        item.email ||
+        ""
+      ),
+
+      count: Number(
+        item.count ??
+        item.total ??
+        item.leads ??
+        item.value ??
+        0
+      )
+    }))
+    .filter((item) => item.name && item.count > 0)
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    labels: validData.map((item) => item.name),
+
+    datasets: [
+      {
+        label: "Assigned Leads",
+
+        data: validData.map((item) => item.count),
+
+        backgroundColor: [
+          "#7b61ff",
+          "#18b978",
+          "#42a5f5",
+          "#ef4f81",
+          "#f5a623",
+          "#00b8a9",
+          "#b10432",
+          "#9c6ade",
+          "#607d8b",
+          "#ff7043",
+          "#26a69a",
+          "#ab47bc"
+        ],
+
+        borderWidth: 3,
+        borderColor: "#ffffff"
+      }
+    ]
+  };
+
+}, [dashboard.assignments]);
+
+
+/* =========================================================
+   TOTAL ASSIGNED LEADS
+========================================================= */
+
+const totalAssignedLeads = useMemo(() => {
+
+  return assignmentChartData.datasets[0].data.reduce(
+    (sum, count) => sum + Number(count || 0),
+    0
+  );
+
+}, [assignmentChartData]);
+
+
   /* =========================================================
      BOOKING CHART
   ========================================================= */
